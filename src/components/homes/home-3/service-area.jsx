@@ -126,17 +126,17 @@ const ServiceArea = () => {
                     {item.description}
                   </p>
                   <Link
-                    href="/service-details"
+                    href={item.href || "/service-details"}
                     style={{
-                      color: "#ffffff",
-                      fontWeight: 600,
-                      fontSize: "18px", // Increased link size
+                      color: "#a9fa60",
+                      fontWeight: 700,
+                      fontSize: "17px",
                       display: "inline-flex",
                       alignItems: "center",
                       gap: "10px",
                     }}
                   >
-                    Learn More <i className="far fa-arrow-right"></i>
+                    {item.ctaLabel || "Learn More"} <i className="far fa-arrow-right"></i>
                   </Link>
                 </div>
               </div>

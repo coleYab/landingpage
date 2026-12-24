@@ -284,7 +284,7 @@ const RatedArea = () => {
               className="d-flex justify-content-center"
             >
               <Link
-                href="/new-service"
+                href="/book"
                 className="tp-btn-blue-lg tp-btn-hover text-white border-0 mt-4 shadow-sm"
                 style={{
                   fontSize: "1rem",

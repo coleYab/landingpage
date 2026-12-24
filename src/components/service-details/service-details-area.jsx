@@ -217,13 +217,13 @@ const ServiceDetailsArea = ({ initialTab }) => {
 
                   <Link
                     className="purchase-btn tp-btn-blue-lg"
-                    href={"/new-service"}
+                    href={"/book"}
                     style={{
                       backgroundColor: "#a9fa60",
                       color: "#0b3937",
                     }}
                   >
-                    Register for Module
+                    Book This Programme
                   </Link>
                 </div>
               </div>
@@ -471,7 +471,7 @@ const ServiceDetailsArea = ({ initialTab }) => {
             <div className="mt-4 d-flex justify-content-center">
               <Link
                 className="tp-btn-blue-lg tp-btn-hover alt-color-black"
-                href="/new-service"
+                href="/book"
                 style={{
                   backgroundColor: "#a9fa60",
                   borderColor: "#a9fa60",
@@ -482,7 +482,7 @@ const ServiceDetailsArea = ({ initialTab }) => {
                     color: "#0b3937",
                   }}
                 >
-                  {service.highlightButtonText}
+                  {service.highlightButtonText || "Book a Discovery Call"}
                 </span>
                 <b></b>
               </Link>
@@ -545,8 +545,7 @@ const ServiceDetailsArea = ({ initialTab }) => {
                     {card.description}
                   </p>
                   <Link
-                    href={`/service/${card.targetTab}`}
-                    type="button"
+                    href={card.href || `/service/${card.targetTab}`}
                     style={{ color: "white" }}
                     className="tp-btn-border tp-btn-hover"
                   >
@@ -1342,7 +1341,7 @@ const ServiceDetailsArea = ({ initialTab }) => {
       <div className="cta-section text-center mt-5 pt-5">
         <h3 className="mb-4">{service.cta.title}</h3>
         <p className="lead mb-4">{service.cta.description}</p>
-        <Link href="/contact" className="btn btn-primary btn-lg">
+        <Link href={service.cta.buttonHref || "/book"} className="btn btn-primary btn-lg">
           {service.cta.button}
         </Link>
         {service.cta.secondaryButton ? (

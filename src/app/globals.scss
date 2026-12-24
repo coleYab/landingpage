@@ -3,3 +3,69 @@
 @import "~bootstrap/scss/bootstrap";
 @import "swiper/css/bundle";
 @import "../../public/assets/scss/main.scss";
+
+:root {
+  --tp-ff-dm: var(--tp-ff-body);
+  --tp-ff-urban: var(--tp-ff-body);
+  --tp-ff-mont: var(--tp-ff-heading);
+}
+
+.axonova-article-prose {
+  h2,
+  h3 {
+    color: #0b3937;
+    font-weight: 700;
+    margin-top: 1.85rem;
+    margin-bottom: 0.75rem;
+  }
+
+  p {
+    margin-bottom: 1.15rem;
+    color: #253936;
+  }
+
+  ul,
+  ol {
+    margin-bottom: 1.25rem;
+    padding-left: 1.4rem;
+
+    li {
+      margin-bottom: 0.5rem;
+    }
+  }
+
+  strong {
+    color: #0b3937;
+  }
+}
+
+.axonova-dark-input::placeholder {
+  color: #9ec4bc !important;
+  opacity: 1 !important;
+}
+
+.axonova-light-input::placeholder {
+  color: #6b8580 !important;
+  opacity: 1 !important;
+}
+
+.axonova-social-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(169, 250, 96, 0.24);
+  color: #a9fa60;
+  transition: all 0.2s ease;
+}
+
+.axonova-social-btn:hover {
+  background-color: #a9fa60;
+  border-color: #a9fa60;
+  color: #0b3937;
+  transform: translateY(-2px);
+}
+

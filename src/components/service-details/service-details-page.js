@@ -12,7 +12,6 @@ import srvHeroAutomations from "../../../public/assets/img/srv/aiimg3.png";
 const hero_image = srvHeroOverview;
 export const serviceTabs = [
   { id: "overview", label: "Overview" },
-  { id: "ai-training", label: "AI Training" },
   { id: "ai-consulting", label: "AI Consulting" },
   { id: "ai-automations", label: "AI Automations" },
   { id: "ai-coaching", label: "AI Coaching" },
@@ -31,13 +30,14 @@ export const services = {
     serviceCards: [
       {
         id: "service-ai-training",
-        title: "AI Training",
+        title: "Axonova AI Academy of London",
         tagline:
-          "Practical AI training for teams that want to work faster, smarter, and safer.",
+          "Role-based certified AI courses, live webinars, and memberships delivered on Thinkific.",
         description:
-          "Our hands-on programs teach employees how to use AI tools effectively, ethically, and confidently with real examples from their own roles.",
-        actionLabel: "Learn More",
+          "Practical, hands-on courses for HR, Leadership, and Operational teams — complete with progress tracking and verified completion certificates.",
+        actionLabel: "Explore AI Academy",
         targetTab: "ai-training",
+        href: "/academy",
         background: bg1,
       },
       {
@@ -77,13 +77,13 @@ export const services = {
       title: "Ready to bring AI into your organisation the right way?",
       description:
         "Whether you're starting small or scaling across your entire business, we'll help you move forward with clarity, confidence, and measurable value.",
-      button: "Book a session",
-      buttonHref: "/contact",
+      button: "Book a consultation",
+      buttonHref: "/book",
       secondaryButton: {
-        label: "Start Your AI Adoption Journey",
-        href: "/ai-maturity-assessment",
+        label: "Assess Your AI Readiness",
+        href: "/ai-readiness-assessment",
       },
-      note: "Start your AI adoption journey by completing an AI Maturity Assessment.",
+      note: "Start your AI adoption journey by completing an AI Readiness Assessment.",
     },
   },
   "ai-training": {

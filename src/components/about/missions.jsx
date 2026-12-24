@@ -71,7 +71,7 @@ const mission_data = [
     title: "Tailored Solutions",
     description: (
       <>
-        Tailor AI solutions and guidance to fit your organisation's workflows,
+        Tailor AI solutions and guidance to fit your organisation&apos;s workflows,
         roles, and industry.
       </>
     ),

@@ -1,26 +1,29 @@
 import Link from "next/link";
 
-
 const social_links = [
   {
-    link: "http://facebook.com",
+    label: "LinkedIn",
+    link: "https://www.linkedin.com/company/axonova-consulting",
     target: "_blank",
-    icon: "fab fa-facebook-f", 
+    icon: "fab fa-linkedin-in",
   },
   {
-    link: "http://twitter.com",
+    label: "X (Twitter)",
+    link: "https://x.com/AxonovaOfficial",
     target: "_blank",
-    icon: "fab fa-twitter", 
+    icon: "fab fa-twitter",
   },
   {
-    link: "https://www.linkedin.com",
+    label: "Axonova AI Academy",
+    link: "https://academy.axonovaconsulting.co.uk",
     target: "_blank",
-    icon: "fab fa-linkedin-in", 
-  }, 
+    icon: "fas fa-graduation-cap",
+  },
   {
-    link: "https://www.vimeo.com",
-    target: "_blank",
-    icon: "fab fa-vimeo-v", 
+    label: "Email",
+    link: "mailto:info@axonovaconsulting.co.uk",
+    target: "",
+    icon: "fas fa-envelope",
   },
 ];
 
@@ -31,8 +34,10 @@ const SocialLinks = () => {
         <Link
           key={i}
           href={l.link}
+          aria-label={l.label}
           className={l.color}
-          target={l.target ? l.target : ""}
+          target={l.target || undefined}
+          rel={l.target === "_blank" ? "noopener noreferrer" : undefined}
         >
           <i className={l.icon}></i>
         </Link>
@@ -43,65 +48,61 @@ const SocialLinks = () => {
 
 export default SocialLinks;
 
-const copy_right_text = {
-  copy_right: <>Full Powered By @DotDesign - {new Date().getFullYear()}</>,
-}
-const {copy_right}  = copy_right_text
-
-export const CopyRight = ()  => {
+export const CopyRight = () => {
   return (
     <>
-    {copy_right}
+      &copy; {new Date().getFullYear()} Axonova Consulting Ltd &mdash; axonovaconsulting.co.uk
     </>
-  )
-}
+  );
+};
 
-
-
-
-// home 04 social link
 const social_links_two = [
   {
-    link: "http://facebook.com",
+    label: "LinkedIn",
+    link: "https://www.linkedin.com/company/axonova-consulting",
     target: "_blank",
-    icon: "fab fa-facebook-f",
-    color: "1", 
+    icon: "fab fa-linkedin-in",
+    color: "4",
   },
   {
-      link: "https://www.instagram.com",
-      target: "_blank",
-      icon: "fab fa-instagram", 
-      color: "2",
-  },
-
-  {
-    link: "http://twitter.com",
+    label: "X (Twitter)",
+    link: "https://x.com/AxonovaOfficial",
     target: "_blank",
-    icon: "fab fa-twitter", 
+    icon: "fab fa-twitter",
     color: "3",
   },
   {
-    link: "https://www.linkedin.com",
+    label: "Academy",
+    link: "https://academy.axonovaconsulting.co.uk",
     target: "_blank",
-    icon: "fab fa-linkedin-in",
-    color: "4", 
-  }, 
+    icon: "fas fa-graduation-cap",
+    color: "1",
+  },
+  {
+    label: "Email",
+    link: "mailto:info@axonovaconsulting.co.uk",
+    target: "",
+    icon: "fas fa-envelope",
+    color: "2",
+  },
 ];
 
-export const  SocialLinksTwo = ()  => {
-   return (
-     <>
-        {social_links_two.map((link, i) => (
-          <Link
-            key={i}
-            target={link.target}
-            className={`icon-color-${link.color}`}
-            href={link.link}
-          >
-            <i className={link.icon}></i>
-            <span></span>
-          </Link>
-        ))}
-     </>
-   );
-}
+export const SocialLinksTwo = () => {
+  return (
+    <>
+      {social_links_two.map((link, i) => (
+        <Link
+          key={i}
+          target={link.target || undefined}
+          rel={link.target === "_blank" ? "noopener noreferrer" : undefined}
+          aria-label={link.label}
+          className={`icon-color-${link.color}`}
+          href={link.link}
+        >
+          <i className={link.icon}></i>
+          <span></span>
+        </Link>
+      ))}
+    </>
+  );
+};

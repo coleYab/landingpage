@@ -21,9 +21,9 @@ export const metadata = {
     "Digital transformation agency",
   ],
 
-  // Canonical URL (Assuming the route is /about)
+  // Canonical URL
   alternates: {
-    canonical: `https://www.axonova.com/about`,
+    canonical: "https://axonovaconsulting.co.uk/about",
   },
 
   // Open Graph (og): For sharing on platforms
@@ -31,17 +31,17 @@ export const metadata = {
     title: "Who We Are: The Axonova Story and AI Philosophy",
     description:
       "We are built for your people and processes. Our methods embed governance and measurable business impact into every step of your AI journey.",
-    url: "https://www.axonova.com/about",
+    url: "https://axonovaconsulting.co.uk/about",
     siteName: "Axonova AI Consulting",
     images: [
       {
-        url: "https://www.axonova.com/assets/img/og-about-us.jpg", // Use a professional team or mission image
+        url: "https://axonovaconsulting.co.uk/assets/img/logo/logo-small.png",
         width: 1200,
         height: 630,
         alt: "Axonova Team and Mission Statement",
       },
     ],
-    locale: "en_US",
+    locale: "en_GB",
     type: "website",
   },
 
@@ -52,7 +52,7 @@ export const metadata = {
     description:
       "We focus on real tasks, real workflows, and real value. Learn how we guide your organization through every stage of AI adoption.",
     creator: "@AxonovaOfficial",
-    images: ["https://www.axonova.com/assets/img/og-about-us.jpg"],
+    images: ["https://axonovaconsulting.co.uk/assets/img/logo/logo-small.png"],
   },
 
   // General SEO Tags

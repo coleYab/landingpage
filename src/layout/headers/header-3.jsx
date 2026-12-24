@@ -1,4 +1,4 @@
-import useSticky from "@/hooks/use-sticky";
+"use client";
 import Offcanvus from "@/common/offcanvus";
 import Link from "next/link";
 import React, { useState } from "react";
@@ -17,59 +17,85 @@ const HeaderThree = () => {
         <div
           id="header-sticky"
           style={{
-            paddingRight: "30px",
-            background: "white",
+            background: "#ffffff",
+            zIndex: 1040,
           }}
-          className={`header-bottom__area header__space header-sticky-bg-2 z-index-5 header-sticky`}
+          className="header-bottom__area header__space header-sticky-bg-2 header-sticky"
         >
-          <div
-            className=""
-            style={{ paddingLeft: "30px", paddingRight: "30px" }}
-          >
-            <div className="row align-items-center justify-content-lg-evenly justify-content-between">
-              <div className="col-xxl-2 col-xl-2 col-lg-2 col-md-2 col-2">
-                <div className="header-bottom__logo">
-                  <Link href="/">
-                    <Image src={logo} alt="" className="d-none d-lg-block" />
-                    <Image src={logosmall} alt="" className="d-lg-none" />
-                  </Link>
-                </div>
+          <div className="container-fluid px-3 px-xl-4">
+            <div className="d-flex align-items-center justify-content-between gap-2 py-2 py-lg-0">
+              <div className="header-bottom__logo flex-shrink-0">
+                <Link href="/" className="d-inline-flex align-items-center">
+                  <Image
+                    src={logo}
+                    alt="Axonova Consulting"
+                    priority
+                    className="d-none d-lg-block"
+                    style={{ height: "36px", width: "auto", maxWidth: "155px", objectFit: "contain" }}
+                  />
+                  <Image
+                    src={logosmall}
+                    alt="Axonova Consulting"
+                    priority
+                    className="d-lg-none"
+                    style={{ height: "34px", width: "auto", maxWidth: "56px", objectFit: "contain" }}
+                  />
+                </Link>
               </div>
-              <div className="col-xxl-6 col-xl-6 col-lg-6 d-none d-lg-block">
+
+              <div className="d-none d-lg-flex flex-grow-1 justify-content-center">
                 <div className="header-bottom__main-menu header-bottom__main-menu-3">
                   <nav id="mobile-menu">
                     <NavMenu />
                   </nav>
                 </div>
               </div>
-              <div className="col-xxl-4 col-xl-4 col-lg-4 col-md-4 col-2">
-                <div className="header-bottom__right d-flex align-items-center justify-content-start">
-                  <div className="header-bottom__btn d-flex align-items-center">
-                    <Link
-                      className="tp-btn-blue-sm d-none d-lg-inline-block d-md-none tp-btn-hover alt-color-black"
-                      style={{
-                        paddingLeft: "15px",
-                        paddingRight: "15px",
-                        backgroundColor: "#80bb4c",
-                      }}
-                      href="/assesment"
-                    >
-                      Assess your AI readiness
-                    </Link>
-                    <Link
-                      className="tp-btn-blue-sm d-none d-md-inline-block tp-btn-hover alt-color-black"
-                      href="/new-service"
-                    >
-                      Contact Us
-                    </Link>
 
-                    <a
-                      className="header-bottom__bar tp-menu-bar d-lg-none"
-                      onClick={() => setSidebarOpen(true)}
-                    >
-                      <i className="fal fa-bars"></i>
-                    </a>
-                  </div>
+              <div className="header-bottom__right d-flex align-items-center justify-content-end gap-2 flex-shrink-0">
+                <div className="header-bottom__btn d-flex align-items-center gap-2">
+                  <Link
+                    className="d-none d-xl-inline-flex align-items-center justify-content-center text-decoration-none fw-bold"
+                    style={{
+                      padding: "12px 22px",
+                      minHeight: "46px",
+                      lineHeight: 1.2,
+                      borderRadius: "999px",
+                      backgroundColor: "#a9fa60",
+                      color: "#0b3937",
+                      fontSize: "14.5px",
+                      whiteSpace: "nowrap",
+                      boxShadow: "0 2px 8px rgba(11, 57, 55, 0.1)",
+                    }}
+                    href="/ai-readiness-assessment"
+                  >
+                    AI Readiness
+                  </Link>
+                  <Link
+                    className="d-none d-md-inline-flex align-items-center justify-content-center text-decoration-none fw-bold"
+                    style={{
+                      padding: "12px 22px",
+                      minHeight: "46px",
+                      lineHeight: 1.2,
+                      borderRadius: "999px",
+                      backgroundColor: "#0b3937",
+                      color: "#ffffff",
+                      fontSize: "14.5px",
+                      whiteSpace: "nowrap",
+                      boxShadow: "0 2px 8px rgba(11, 57, 55, 0.16)",
+                    }}
+                    href="/book"
+                  >
+                    Book Consultation
+                  </Link>
+
+                  <button
+                    type="button"
+                    aria-label="Open mobile menu"
+                    className="header-bottom__bar tp-menu-bar d-lg-none border-0 bg-transparent p-2"
+                    onClick={() => setSidebarOpen(true)}
+                  >
+                    <i className="fal fa-bars"></i>
+                  </button>
                 </div>
               </div>
             </div>

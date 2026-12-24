@@ -111,7 +111,7 @@ const CardArea = ({ style_service, spacing = "pt-175 pb-185" }) => {
                   className={`${
                     style_service ? "tp-btn-inner" : "tp-btn-blue-lg"
                   } tp-btn-hover alt-color-black`}
-                  href="/new-service"
+                  href="/book"
                   style={{
                     backgroundColor: "#92d25a",
                     borderColor: "white",

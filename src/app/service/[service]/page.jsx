@@ -1,81 +1,62 @@
 import Wrapper from "@/layouts/wrapper";
 import ServiceDetails from "@/components/service-details";
-import { serviceTabs } from "@/components/service-details/service-details-page";
-import { notFound } from "next/navigation";
+import { services, serviceTabs } from "@/components/service-details/service-details-page";
+import { notFound, permanentRedirect } from "next/navigation";
 
-// Get the list of service slugs from serviceTabs, excluding "overview"
 const serviceSlugs = serviceTabs
   .map((tab) => tab.id)
   .filter((id) => id !== "overview");
 
-// --- START: FIXES APPLIED HERE ---
-
-/**
- * Generates static params for all service pages during build time.
- * This is essential for SSG (Static Site Generation).
- */
 export const generateStaticParams = () =>
   serviceSlugs.map((service) => ({ service }));
 
-/**
- * Generates dynamic metadata (SEO tags) for each service page.
- * This is the Next.js standard way to handle metadata in dynamic routes.
- */
 export async function generateMetadata({ params }) {
-  const { service } = params;
+  const { service } = await params;
+  const serviceObj = services[service];
+  const serviceTitle = serviceObj?.title || service;
 
-  const serviceTitle = service;
   return {
-    title: {
-      default: `${service} Services | Axonova Services`,
-      template: "%s | Axonova Services",
-    },
-
-    description: `Expert ${serviceTitle} solutions by Axonova. Discover how our strategies, technology, and design accelerate your business growth.`,
-
+    title: `${serviceTitle} | Axonova Consulting`,
+    description:
+      serviceObj?.subtitle ||
+      `Expert ${serviceTitle} solutions by Axonova Consulting. Discover practical strategies, governance, and automations that accelerate measurable impact.`,
     keywords: [
-      `Axonova ${service} services`,
-      `${serviceTitle} solutions`,
-      `Full-service digital agency ${service}`,
-      // Add other general keywords from the original list
-      "Axonova digital services",
-      "Branding and Identity solutions",
-      "Marketing Strategy Agency",
-      "Technology Development",
-      "Full-service digital agency",
-      "Creative Design services",
-      "Web Development",
+      `Axonova ${serviceTitle}`,
+      `${serviceTitle} UK`,
+      "AI consulting services",
+      "Responsible AI governance",
+      "AI automations and coaching",
     ],
-
     alternates: {
-      canonical: `https://www.axonova.com/services/${service}`,
+      canonical: `https://axonovaconsulting.co.uk/service/${service}`,
     },
-
     openGraph: {
-      title: `${serviceTitle} Solutions: Branding, Marketing & Tech | Axonova`,
-      description: `Explore Axonova's ${serviceTitle} service and see how we deliver measurable results for ambitious businesses.`,
-      url: `https://www.axonova.com/services/${service}`,
-      siteName: "Axonova",
+      title: `${serviceTitle} | Axonova Consulting`,
+      description:
+        serviceObj?.intro ||
+        `Explore Axonova's ${serviceTitle} service for measurable, safe AI adoption.`,
+      url: `https://axonovaconsulting.co.uk/service/${service}`,
+      siteName: "Axonova Consulting",
       images: [
         {
-          url: "https://www.axonova.com/assets/img/logo/logo-small.png",
+          url: "https://axonovaconsulting.co.uk/assets/img/logo/logo-small.png",
           width: 1200,
           height: 630,
-          alt: `${serviceTitle} Services Overview - Axonova`,
+          alt: `${serviceTitle} - Axonova Consulting`,
         },
       ],
-      locale: "en_US",
+      locale: "en_GB",
       type: "website",
     },
-
     twitter: {
       card: "summary_large_image",
-      title: `${serviceTitle} Services by Axonova`,
-      description: `Ready to scale with expert ${serviceTitle}? We provide high-impact strategy and technology solutions.`,
+      title: `${serviceTitle} | Axonova Consulting`,
+      description:
+        serviceObj?.subtitle ||
+        `Ready to scale safely with expert ${serviceTitle}?`,
       creator: "@AxonovaOfficial",
-      images: ["https://www.axonova.com/assets/img/logo/logo-small.png"],
+      images: ["https://axonovaconsulting.co.uk/assets/img/logo/logo-small.png"],
     },
-
     robots: {
       index: true,
       follow: true,
@@ -84,8 +65,11 @@ export async function generateMetadata({ params }) {
 }
 
 const ServiceDetailsDynamicPage = async ({ params }) => {
-  // params is already an object containing the route segment, no need for await
-  const { service } = params;
+  const { service } = await params;
+
+  if (service === "ai-training") {
+    permanentRedirect("/academy");
+  }
 
   if (!serviceSlugs.includes(service)) {
     notFound();
