@@ -8,12 +8,14 @@ const service_data = [
     id: 1,
     icon: <ServiceIconOne />,
     img: <ServiceIconOne />,
-    title: "AI Training",
+    title: "Axonova AI Academy of London",
+    href: "/academy",
+    ctaLabel: "Explore Academy",
     bg_img: "/assets/img/card/services/service1.png",
     description: (
       <>
-        Practical AI training for teams that want to work faster, smarter, and
-        safer.
+        Practical, certified AI courses, live webinars, and team memberships
+        hosted on Thinkific for real workplace impact.
       </>
     ),
     delay: ".3s",
@@ -22,12 +24,14 @@ const service_data = [
     id: 2,
     icon: <ServiceIconTwo />,
     img: <ServiceIconTwo />,
+    href: "/service/ai-consulting",
+    ctaLabel: "Explore Consulting",
     bg_img: "/assets/img/card/services/service2.png",
     title: "AI Consulting",
     description: (
       <>
-        End-to-end AI consulting that gives organisations clarity and measurable
-        strategy.
+        End-to-end AI consulting that gives organisations clarity, UK GDPR
+        governance, and a measurable strategy.
       </>
     ),
     delay: ".4s",
@@ -36,12 +40,14 @@ const service_data = [
     id: 3,
     icon: <ServiceIconThree />,
     img: <ServiceIconThree />,
+    href: "/service/ai-automations",
+    ctaLabel: "View Automations",
     bg_img: "/assets/img/card/services/service3.png",
     title: "AI Automations & Solutions",
     description: (
       <>
-        Secure, reliable AI-powered automations that optimise workflows and
-        reduce admin.
+        Secure, reliable AI-powered automations with human oversight that
+        optimise workflows and reduce admin.
       </>
     ),
     delay: ".5s",
@@ -50,11 +56,13 @@ const service_data = [
     id: 4,
     icon: <ServiceIconFoure />,
     img: <ServiceIconFoure />,
+    href: "/service/ai-coaching",
+    ctaLabel: "Explore 1:1 Coaching",
     bg_img: "/assets/img/card/services/service4.webp",
     title: "AI Coaching",
     description: (
       <>
-        Personalised 1:1 coaching that demystifies AI for leaders and
+        Personalised 1:1 coaching that demystifies AI for leaders, HRBPs, and
         professionals.
       </>
     ),
