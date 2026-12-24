@@ -14,15 +14,21 @@
     "react-dom": "$react-dom"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1196.0",
+    "@aws-sdk/s3-request-presigner": "^3.1196.0",
+    "@calcom/embed-react": "^1.5.3",
     "@gsap/react": "^2.1.1",
     "@hookform/resolvers": "^3.3.4",
     "bootstrap": "^5.3.3",
+    "gray-matter": "^4.0.3",
     "gsap": "^3.12.5",
     "lucide-react": "^0.554.0",
+    "marked": "^18.4.4",
     "mongodb": "^6.9.0",
     "mongoose": "^8.6.0",
     "next": "^15.1.0",
     "nodemailer": "^7.0.10",
+    "pdf-lib": "^1.17.1",
     "react": "^19.0.0",
     "react-countup": "^6.5.0",
     "react-dom": "^19.0.0",
@@ -36,6 +42,7 @@
     "sass": "^1.71.1",
     "slick-carousel": "^1.8.1",
     "split-text": "^1.0.0",
+    "stripe": "^23.4.0",
     "swiper": "^11.0.7",
     "wow.js": "^1.2.2",
     "yup": "^1.4.0"
@@ -45,6 +52,10 @@
   },
   "allowScripts": {
     "core-js@3.36.0": true,
-    "sharp@0.33.5": true
+    "core-js@3.46.0": true,
+    "sharp@0.33.5": true,
+    "sharp@0.34.5": true,
+    "@parcel/watcher@2.5.1": true,
+    "unrs-resolver@1.11.1": true
   }
 }
