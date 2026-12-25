@@ -393,7 +393,7 @@ const DataCaptureForm = ({ onSubmit, savedData }) => {
       <div className="card-body">
         <div className="text-center mb-5">
           <h2 className="fw-bold mb-3" style={styles.brandText}>
-            Let's Get Started
+            Let&apos;s Get Started
           </h2>
           <p className="lead text-secondary">
             Tell us a little about yourself so we can personalize your AI
@@ -494,7 +494,7 @@ const AssessmentIntro = ({ onStart, onBack, userName }) => {
             Welcome, {userName || "Guest"}!
           </h2>
           <p className="lead text-secondary">
-            You are about to evaluate your organization's AI Maturity.
+            You are about to evaluate your organization&apos;s AI Maturity.
           </p>
         </div>
 
@@ -531,7 +531,7 @@ const AssessmentIntro = ({ onStart, onBack, userName }) => {
               </div>
               <p className="text-muted small mb-0">
                 A customized readiness score out of 100, a maturity
-                classification (e.g., "Explorer"), and a tailored action plan.
+                classification (e.g., &ldquo;Explorer&rdquo;), and a tailored action plan.
               </p>
             </div>
           </div>
