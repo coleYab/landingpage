@@ -1,342 +1,258 @@
-import EmailIcon from "@/svg/email";
-import EmailTwo from "@/svg/email-2";
-import PhoneTwo from "@/svg/phone-2";
-import RightArrow from "@/svg/right-arrow";
+"use client";
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
-import Slider from "react-slick";
-
 import footer_logo from "@/assets/img/logo/logo-black.png";
-import { Mail } from "lucide-react";
-import { MailIcon } from "lucide-react";
-import { PhoneIcon } from "lucide-react";
-import { ArrowRight } from "lucide-react";
+import { MailIcon, PhoneIcon, Sparkles } from "lucide-react";
+import NewsletterCapture from "@/components/common/NewsletterCapture";
 
 const footer_content = {
-  bg_img: "/assets/img/footer/overly.png",
-  title: <>Ready to bring AI into your organisation the right way?</>,
-  btn_text: "Request A Service",
   phone: "+44 7447 921919",
   email: "info@axonovaconsulting.co.uk",
-  description: (
-    <>
-      Axonova Consulting helps organisations adopt AI with clarity, confidence,
-      and measurable impact.
-    </>
-  ),
+  description:
+    "Axonova Consulting helps organisations adopt AI with clarity, confidence, and measurable impact from our London base.",
 
-  footer_lisks: [
+  footer_links: [
     {
       id: 1,
-      cls_1: "col-xl-3 col-lg-3",
+      cls_1: "col-xl-2 col-lg-2",
       cls_2: "footer-col-3-2",
-      title: "Services",
-      delay: ".7s",
+      title: "Platform",
       links: [
-        { name: "AI Training", link: "/service/ai-training" },
-        { name: "AI Consulting", link: "/service/ai-consulting" },
-        {
-          name: "AI Automations & Solutions",
-          link: "/service/ai-automations",
-        },
-        { name: "AI Coaching", link: "/service/ai-coaching" },
+        { name: "AI Academy", link: "/academy" },
+        { name: "Digital Shop", link: "/shop" },
+        { name: "Our Work", link: "/our-work" },
+        { name: "Resources", link: "/resources" },
+        { name: "AI Readiness", link: "/ai-readiness-assessment" },
+        { name: "Book Consultation", link: "/book" },
       ],
     },
     {
       id: 2,
       cls_1: "col-xl-2 col-lg-2",
       cls_2: "footer-col-3-3",
-      title: "Company",
-      delay: ".9s",
+      title: "Services & Info",
       links: [
         { name: "About Us", link: "/about" },
-        { name: "Our Mission", link: "/about#mission" },
-        { name: "Our Approach", link: "/about#approach" },
-        { name: "Our Values", link: "/about#values" },
+        { name: "AI Consulting", link: "/service/ai-consulting" },
+        { name: "AI Automations", link: "/service/ai-automations" },
+        { name: "AI Coaching", link: "/service/ai-coaching" },
         { name: "Contact", link: "/contact" },
+      ],
+    },
+    {
+      id: 3,
+      cls_1: "col-xl-2 col-lg-2",
+      cls_2: "footer-col-3-3",
+      title: "Legal (UK)",
+      links: [
+        { name: "Privacy Policy", link: "/privacy-policy" },
+        { name: "Terms & Conditions", link: "/terms" },
+        { name: "Cookie Policy", link: "/cookie-policy" },
       ],
     },
   ],
 
   social_links: [
     {
-      link: "http://facebook.com",
-      target: "_blank",
-      icon: "fab fa-facebook-f",
-    },
-    { link: "http://twitter.com", target: "_blank", icon: "fab fa-twitter" },
-    {
-      link: "http://www.linkedin.com",
+      label: "LinkedIn",
+      link: "https://www.linkedin.com/company/axonova-consulting",
       target: "_blank",
       icon: "fab fa-linkedin-in",
     },
     {
-      link: "http://www.instagram.com",
+      label: "X (Twitter)",
+      link: "https://x.com/AxonovaOfficial",
       target: "_blank",
-      icon: "fab fa-instagram",
-    },
-  ],
-};
-
-// Footer slider highlights updated to reflect AI services
-const footer_slider_data = [
-  "Practical AI Training",
-  "End-to-end AI Consulting",
-  "Automations & AI Solutions",
-  "1:1 AI Coaching",
-  "Safe and responsible AI adoption",
-  "Measurable business impact",
-  "Clarity, confidence, actionable steps",
-  "Tailored for your people and processes",
-  "Fast ROI and improved workflows",
-  "AI strategy aligned with your goals",
-];
-
-const {
-  bg_img,
-  title,
-  btn_text,
-  footer_lisks,
-  social_links,
-  phone,
-  email,
-  description,
-} = footer_content;
-
-// slider setting
-const setting = {
-  speed: 7000,
-  autoplay: true,
-  autoplaySpeed: 0,
-  centerMode: true,
-  cssEase: "linear",
-  slidesToShow: 1,
-  slidesToScroll: 1,
-  variableWidth: true,
-  infinite: true,
-  initialSlide: 1,
-  arrows: false,
-  buttons: false,
-  responsive: [
-    {
-      breakpoint: 1200,
-      settings: {},
+      icon: "fab fa-twitter",
     },
     {
-      breakpoint: 992,
-      settings: {},
+      label: "Axonova Academy Portal",
+      link: "https://academy.axonovaconsulting.co.uk",
+      target: "_blank",
+      icon: "fas fa-graduation-cap",
     },
     {
-      breakpoint: 768,
-      settings: {
-        slidesToShow: 1,
-      },
-    },
-    {
-      breakpoint: 480,
-      settings: {
-        slidesToShow: 1,
-      },
+      label: "Email Axonova",
+      link: "mailto:info@axonovaconsulting.co.uk",
+      target: "",
+      icon: "fas fa-envelope",
     },
   ],
 };
 
 const FooterThree = () => {
+  const { footer_links, social_links, phone, email, description } = footer_content;
+
   return (
-    <>
-      <div
-        className="footer-bottom-content tp-browser-bg-shape pt-110"
-        style={{
-          backgroundColor: "#0b3937",
-          color: "#a9fa60",
-        }}
-      >
-        {/* <div className="tp-browser-details-area pt-110 pb-30 p-relative">
+    <div
+      className="footer-bottom-content tp-browser-bg-shape pt-90"
+      style={{
+        backgroundColor: "#0b3937",
+        color: "#a9fa60",
+      }}
+    >
+      <footer>
+        <div className="tp-footer__pl-pr">
           <div
-            className="container"
-            style={{
-              paddingLeft: "30px",
-              paddingRight: "30px",
-            }}
+            className="tp-footer__area tp-footer__tp-border-bottom pb-40"
+            style={{ color: "#a9fa60" }}
           >
-            <div className="row align-items-center">
-              <div className="col-xl-9 col-lg-9">
-                <div className="tp-browser-section-box d-flex justify-content-between align-items-center mb-30">
-                  <h3
-                    className="tp-section-title-3"
-                    style={{ color: "#a9fa60" }}
-                  >
-                    {title}
-                  </h3>
-                </div>
-              </div>
-              <div className="col-xl-3 col-lg-3">
-                <div className="tp-browser-btn text-lg-end text-start mb-40">
-                  <Link
-                    className="tp-btn-blue-lg tp-btn-hover"
-                    style={{
-                      backgroundColor: "#82c447",
-                      color: "white",
-                    }}
-                    href="/service-details"
-                  >
-                    <span>{btn_text}</span>
-                    <b></b>
-                  </Link>
-                </div>
-              </div>
-            </div>
-            <div className="row">
-              <div className="col-12">{description}</div>
-            </div>
-          </div>
-        </div> */}
-
-        <footer>
-          {/* <div className="tp-footer-slide pb-80">
-            <div className="container-fluid g-0">
-              <div className="row g-0 justify-content-center">
-                <Slider {...setting} className="footer-slide-active">
-                  {footer_slider_data.map((item, i) => (
-                    <div key={i} className="footer-slide-wrapper">
-                      <div
-                        className="footer-slide-item"
-                        style={{
-                          backgroundColor: "#82c447",
-                          color: "white",
-                        }}
-                      >
-                        <i className="fal fa-check"></i>
-                        <span style={{ color: "white" }}>{item}</span>
-                      </div>
+            <div className="container">
+              <div className="row g-4">
+                <div className="col-xl-3 col-lg-3 col-md-6">
+                  <div className="tp-footer__widget footer-widget-3 footer-col-3-1">
+                    <div className="tp-footer__logo mb-25">
+                      <Link href="/">
+                        <Image src={footer_logo} alt="Axonova Consulting" />
+                      </Link>
                     </div>
-                  ))}
-                </Slider>
-              </div>
-            </div>
-          </div> */}
-
-          <div className="tp-footer__pl-pr">
-            <div
-              className="tp-footer__area tp-footer__tp-border-bottom"
-              style={{ color: "#a9fa60" }}
-            >
-              <div className="container">
-                <div className="row">
-                  <div
-                    className="col-xl-3 col-lg-3 col-md-6 pb-30 wow tpfadeUp"
-                    data-wow-duration=".9s"
-                    data-wow-delay=".3s"
-                  >
-                    <div className="tp-footer__widget footer-widget-3 footer-col-3-1">
-                      <div className="tp-footer__logo mb-25">
-                        <Link href="/">
-                          <Image src={footer_logo} alt="" />
-                        </Link>
-                      </div>
-                      <div className="tp-footer__contact-info">
-                        <p style={{ color: "#a9fa60" }}>{description}</p>
-                        <ul>
-                          <li>
-                            <span>
-                              <PhoneIcon style={{ color: "#a9fa60" }} />
-                            </span>
-                            <Link
-                              className="first-child"
-                              href={`tel:${phone}`}
-                              style={{ color: "#a9fa60" }}
-                            >
-                              {phone}
-                            </Link>
-                          </li>
-                          <li>
-                            <span>
-                              <MailIcon style={{ color: "#a9fa60" }} />
-                            </span>
-                            <Link
-                              style={{ color: "#a9fa60" }}
-                              href={`mailto:${email}`}
-                            >
-                              {email}
-                            </Link>
-                          </li>
-                        </ul>
-                      </div>
+                    <div className="tp-footer__contact-info">
+                      <p style={{ color: "#d4ede8", fontSize: "14px", lineHeight: 1.6 }}>
+                        {description}
+                      </p>
+                      <ul>
+                        <li>
+                          <span>
+                            <PhoneIcon size={16} style={{ color: "#a9fa60" }} />
+                          </span>
+                          <Link
+                            className="first-child"
+                            href={`tel:${phone.replace(/\s+/g, "")}`}
+                            style={{ color: "#a9fa60" }}
+                          >
+                            {phone}
+                          </Link>
+                        </li>
+                        <li>
+                          <span>
+                            <MailIcon size={16} style={{ color: "#a9fa60" }} />
+                          </span>
+                          <Link
+                            style={{ color: "#a9fa60" }}
+                            href={`mailto:${email}`}
+                          >
+                            {email}
+                          </Link>
+                        </li>
+                      </ul>
                     </div>
                   </div>
+                </div>
 
-                  {footer_lisks.map((item, i) => (
-                    <div
-                      key={i}
-                      className={`${item.cls_1} col-md-6 pb-30 wow tpfadeUp`}
-                      data-wow-duration=".9s"
-                      data-wow-delay=".7s"
-                    >
-                      <div
-                        className={`tp-footer__widget footer-widget-3 ${item.cls_2}`}
-                      >
-                        <h4
-                          className="tp-footer__widget-title"
-                          style={{ color: "#a9fa60" }}
-                        >
-                          {item.title}
-                        </h4>
-                        <div className="tp-footer__content">
-                          <ul>
-                            {item.links.map((link, i) => (
-                              <li key={i}>
-                                <Link
-                                  style={{ color: "#a9fa60" }}
-                                  href={link.link}
-                                >
-                                  {link.name}
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-
-                  <div
-                    className="col-xl-4 col-lg-4 col-md-6 pb-30 wow tpfadeUp"
-                    data-wow-duration=".9s"
-                    data-wow-delay=".9s"
-                  >
-                    <div className="tp-footer__widget footer-widget-3 footer-col-3-4">
+                {footer_links.map((item) => (
+                  <div key={item.id} className={`${item.cls_1} col-md-6`}>
+                    <div className={`tp-footer__widget footer-widget-3 ${item.cls_2}`}>
                       <h4
                         className="tp-footer__widget-title"
                         style={{ color: "#a9fa60" }}
                       >
-                        Our Newsletter
+                        {item.title}
                       </h4>
-                      <div className="tp-footer__input mb-35 p-relative">
-                        <form onSubmit={(e) => e.preventDefault()}>
-                          <input
-                            type="text"
-                            placeholder="Business email adress"
-                          />
-                          <span>
-                            <MailIcon style={{ color: "#a9fa60" }} />
-                          </span>
-                          <button
-                            style={{
-                              backgroundColor: "#80bb4c",
-                            }}
-                          >
-                            <ArrowRight style={{ color: "white" }} />
-                          </button>
-                        </form>
+                      <div className="tp-footer__content">
+                        <ul>
+                          {item.links.map((link, idx) => (
+                            <li key={idx}>
+                              <Link
+                                style={{ color: "#e0f0ec" }}
+                                href={link.link}
+                              >
+                                {link.name}
+                              </Link>
+                            </li>
+                          ))}
+                          {item.id === 3 && (
+                            <li>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (typeof window !== "undefined") {
+                                    window.dispatchEvent(
+                                      new CustomEvent("axonova:open-cookie-settings")
+                                    );
+                                  }
+                                }}
+                                style={{
+                                  background: "transparent",
+                                  border: "none",
+                                  padding: 0,
+                                  color: "#a9fa60",
+                                  fontSize: "14px",
+                                  cursor: "pointer",
+                                  textDecoration: "underline",
+                                }}
+                              >
+                                Cookie Preferences
+                              </button>
+                            </li>
+                          )}
+                        </ul>
                       </div>
-                      <div className="tp-footer__social-3">
-                        <h4 style={{ color: "#a9fa60" }}>Social media</h4>
+                    </div>
+                  </div>
+                ))}
+
+                <div className="col-xl-3 col-lg-3 col-md-6">
+                  <div
+                    className="p-3 p-sm-4 rounded-4 h-100"
+                    style={{
+                      background:
+                        "linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.025) 100%)",
+                      border: "1px solid rgba(169, 250, 96, 0.24)",
+                      boxShadow: "0 18px 40px rgba(4, 22, 20, 0.26)",
+                    }}
+                  >
+                    <div
+                      className="d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill mb-2"
+                      style={{
+                        backgroundColor: "rgba(169, 250, 96, 0.14)",
+                        color: "#a9fa60",
+                        fontSize: "10.5px",
+                        fontWeight: 700,
+                        letterSpacing: "0.4px",
+                      }}
+                    >
+                      <Sparkles size={11} /> MONTHLY BRIEFING
+                    </div>
+                    <h4
+                      className="fw-bold mb-1"
+                      style={{ color: "#ffffff", fontSize: "18px", lineHeight: 1.25 }}
+                    >
+                      Practical AI Briefing
+                    </h4>
+                    <p
+                      className="mb-3"
+                      style={{ color: "#bcd8d1", fontSize: "12.5px", lineHeight: 1.45 }}
+                    >
+                      Monthly UK-safe AI workflows &amp; starter prompt packs.
+                    </p>
+
+                    <NewsletterCapture variant="footer" source="footer" />
+
+                    <div
+                      className="mt-3 pt-3"
+                      style={{ borderTop: "1px solid rgba(255, 255, 255, 0.1)" }}
+                    >
+                      <div
+                        className="fw-bold text-uppercase mb-2"
+                        style={{
+                          color: "#a9fa60",
+                          fontSize: "11px",
+                          letterSpacing: "1px",
+                        }}
+                      >
+                        Connect With Us
+                      </div>
+                      <div className="d-flex flex-wrap gap-2">
                         {social_links.map((l, i) => (
                           <Link
                             key={i}
                             href={l.link}
-                            target={l.target ? l.target : ""}
+                            aria-label={l.label}
+                            title={l.label}
+                            target={l.target || undefined}
+                            rel={l.target === "_blank" ? "noopener noreferrer" : undefined}
+                            className="axonova-social-btn"
                           >
                             <i className={l.icon}></i>
                           </Link>
@@ -348,9 +264,20 @@ const FooterThree = () => {
               </div>
             </div>
           </div>
-        </footer>
-      </div>
-    </>
+
+          <div className="container py-3">
+            <div className="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small" style={{ color: "#b6d2cc" }}>
+              <span>
+                &copy; {new Date().getFullYear()} Axonova Consulting Ltd &bull; London, United Kingdom
+              </span>
+              <span className="pe-md-5 me-md-3">
+                axonovaconsulting.co.uk &bull; academy.axonovaconsulting.co.uk
+              </span>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
   );
 };
 
