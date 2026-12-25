@@ -1,105 +1,66 @@
-# Next.js Landing Page (App Router)
+# Axonova Consulting & AI Academy Platform
 
-A marketing/landing site built with Next.js App Router. Animated sections, forms, and an assessment flow live under `src/`.
+Marketing, digital commerce, assessment, and academy web application for **Axonova Consulting** (`axonovaconsulting.co.uk`), built with Next.js 15 App Router, React 19, Bootstrap 5 / SCSS, Stripe, MongoDB / Mongoose, Resend, and PDF generation via `pdf-lib`.
+
+## Key Features & Routes
+
+- **Homepage & Services (`/`, `/about`, `/service/[service]`, `/contact`)**: Practical AI consulting, workflow automations, executive coaching, testimonials, and UK-GDPR cookie preferences.
+- **Axonova AI Academy of London (`/academy`)**: Course, live webinar, and membership showcase with an interactive Thinkific course-player preview linking out to the external Thinkific portal (`academy.axonovaconsulting.co.uk`) — keeping all course checkout external.
+- **Digital Resource Shop (`/shop`, `/shop/[slug]`, `/shop/success`)**: Dual-axis format/function filter catalog with slide-over floating `CartDrawer`, Individual & Team (15 Staff) licences, Stripe Checkout in GBP, signed private R2/S3 or local PDF downloads, and PDF VAT receipts.
+- **Consultation & Coaching Booking (`/book`, `/book/success`)**: Discovery Call scheduling (with Cal.com embed option or built-in London slot picker) and paid Strategy / 1:1 Coaching booking with Stripe Checkout.
+- **AI Readiness Assessment (`/ai-readiness-assessment`)**: 12-question organisational AI readiness scoring tool with executive results dashboard, tailored next steps, and downloadable PDF diagnostic report.
+- **Case Studies & Thought Leadership (`/our-work`, `/our-work/[slug]`, `/resources`, `/resources/[slug]`)**: Filterable client outcomes and MDX briefings (`content/resources/*.mdx` with optional Sanity.io override).
+- **UK GDPR Newsletter (`/newsletter/confirm`, `/newsletter/unsubscribe`)**: Double opt-in subscription flow delivering the Starter HR Prompt Pack PDF upon verification.
+- **Policy & SEO Routes**: `/privacy-policy`, `/terms`, `/cookie-policy`, `/sitemap.xml`, `/robots.txt`, plus permanent 301 redirects in [`next.config.mjs`](next.config.mjs).
 
 ## Requirements
 
-- Node.js (LTS recommended)
-- Package manager: pnpm (or npm/yarn/bun)
+- **Node.js** (LTS)
+- **pnpm**
 
-## Quick Start
+## Getting Started
 
-Install dependencies and run the dev server:
+1. Install dependencies and generate local digital product/lead-magnet PDFs (if not already present in `storage/`):
 
-```bash
-pnpm install
-pnpm dev
-```
+   ```bash
+   pnpm install
+   node scripts/generate-digital-assets.mjs
+   ```
 
-Open http://localhost:3000 to view the site.
+2. Configure environment variables:
 
-Production build and start:
+   ```bash
+   cp .env.example .env.local
+   ```
 
-```bash
-pnpm build
-pnpm start
-```
+   Fill in your keys inside `.env.local`. See [`.env.example`](.env.example) for the complete list (`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_THINKIFIC_URL`, `MONGODB_URI`, `RESEND_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `S3_*`, optional `NEXT_PUBLIC_CALCOM_*`, `BREVO_*`, `KIT_*`, `SANITY_*`).
 
-## Project Structure
+   > Without `MONGODB_URI` or `S3_*` configured locally, persistence falls back cleanly to `.local-data/` and local PDFs in `storage/` for development and testing.
 
-- App entry and layouts: [src/app](src/app)
-- Common UI blocks: [src/common](src/common)
-- Page components: [src/components](src/components)
-- API routes: [src/app/api](src/app/api)
-- Static assets: [public](public)
-- Global styles: [src/app/globals.scss](src/app/globals.scss), [src/styles/index.scss](src/styles/index.scss)
+3. Run the development server:
 
-## Environment Variables
+   ```bash
+   pnpm dev
+   ```
 
-These variables configure database storage for assessments and optional email delivery. Create a `.env.local` in the project root.
-
-Required:
-
-- `MONGODB_URI`: MongoDB connection string used by the assessment API.
-
-Optional (enable email sending via SMTP):
-
-- `SMTP_HOST`: SMTP server host (e.g., smtp.gmail.com)
-- `SMTP_PORT`: SMTP port (465 for secure, 587 for STARTTLS)
-- `SMTP_USER`: SMTP username
-- `SMTP_PASS`: SMTP password
-- `GMAIL_FROM`: From address override (defaults to `SMTP_USER` if omitted)
-
-Example `.env.local`:
-
-```env
-MONGODB_URI=mongodb+srv://user:pass@cluster.example.mongodb.net/dbname
-
-# Optional – enable email sending
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=465
-SMTP_USER=your-email@example.com
-SMTP_PASS=your-strong-password
-GMAIL_FROM=Axonva Consulting <your-email@example.com>
-```
-
-## Assessment API
-
-The assessment submission endpoint is implemented in [src/app/api/assessment/route.js](src/app/api/assessment/route.js).
-
-- **Route:** `POST /api/assessment`
-- **Persists:** Answers + scores to MongoDB via `MONGODB_URI`
-- **Emails:** Sends a results email if all SMTP vars are set
-
-### Request Body
-
-```json
-{
-  "userData": { "name": "Jane Doe", "email": "jane@example.com" },
-  "answers": { "q1": 4, "q2": 3 },
-  "totalScore": 72,
-  "recommendationTitle": "AI Explorer"
-}
-```
-
-### Response
-
-```json
-{
-  "success": true,
-  "id": "<mongodb_document_id>"
-}
-```
-
-If an error occurs, you'll receive `{ success: false, error: "..." }`.
+   Open `http://localhost:3000`.
 
 ## Scripts
 
-- `dev`: Run the development server
-- `build`: Compile the production build
-- `start`: Start the production server
-- `lint`: Run Next.js ESLint
+- `pnpm dev`: Start the Next.js development server.
+- `pnpm build`: Create an optimized production build.
+- `pnpm start`: Start the production server.
+- `pnpm lint`: Run Next.js ESLint checks (`next lint`).
+- `node scripts/generate-digital-assets.mjs`: Generate starter PDFs under `storage/products/` and `storage/lead-magnets/`.
+- `node scripts/verify-flows.mjs`: Verify routes, redirects, assessment report generation, booking, and newsletter APIs against a running server.
 
-## Deployment
+## Project Structure
 
-Deploy on your preferred platform (e.g., Vercel). Ensure all required environment variables are configured in the hosting provider. See [next.config.mjs](next.config.mjs) for framework settings.
+- `src/app/` — App Router pages, legal/SEO routes, and API endpoints (`src/app/api/`)
+- `src/components/` — Client feature modules (`academy/`, `assessment/`, `book/`, `common/`, `our-work/`, `resources/`, `shop/`) and homepage sections (`homes/`)
+- `src/data/` — Structured catalogues for courses, digital products, booking sessions, assessments, case studies, and resources
+- `src/lib/` — MongoDB connection & Mongoose models (`models/`), `.local-data` persistence fallback, Stripe client, S3/R2 signed storage, `pdf-lib` generators, Resend transactional email helpers, ESP sync, and analytics
+- `src/layout/` — Navigation header (`header-3.jsx`), footer (`footer-3.jsx`), menus, and wrapper
+- `content/resources/` — MDX thought-leadership articles
+- `storage/` — Private local digital product & lead-magnet PDFs
+- `public/assets/` — Static images, fonts, and SCSS/CSS stylesheets
