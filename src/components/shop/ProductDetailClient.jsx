@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import HeaderThree from "@/layout/headers/header-3";
 import FooterThree from "@/layout/footers/footer-3";
@@ -10,15 +10,21 @@ import { SHOP_PRODUCTS } from "@/data/shop-data";
 import { ArrowRight, CheckCircle2, FileText, Lock, Star } from "lucide-react";
 import { toast } from "react-toastify";
 
-export default function ProductDetailClient({ product }) {
+export default function ProductDetailClient({ product, relatedProducts = SHOP_PRODUCTS }) {
   const [license, setLicense] = useState("individual");
   const [buyingNow, setBuyingNow] = useState(false);
-  const { addToBasket } = useAppContext();
+  const { addToBasket, registerCatalogProducts } = useAppContext();
+
+  useEffect(() => {
+    registerCatalogProducts?.([product, ...(relatedProducts || [])].filter(Boolean));
+  }, [product, relatedProducts, registerCatalogProducts]);
 
   const activePrice =
     license === "team" ? product.teamPriceGbp : product.individualPriceGbp;
 
-  const related = SHOP_PRODUCTS.filter((p) => p.slug !== product.slug).slice(0, 3);
+  const related = (relatedProducts || SHOP_PRODUCTS)
+    .filter((p) => p.slug !== product.slug)
+    .slice(0, 3);
 
   const handleBuyNow = async () => {
     if (buyingNow) return;
@@ -100,22 +106,24 @@ export default function ProductDetailClient({ product }) {
                 </div>
 
                 {/* Highlights */}
-                <div className="mt-4">
-                  <h6 className="fw-bold mb-3" style={{ color: "#0b3937" }}>
-                    What Is Inside This Edition
-                  </h6>
-                  <ul className="list-unstyled d-flex flex-column gap-2 mb-0">
-                    {product.highlights.map((item, idx) => (
-                      <li key={idx} className="d-flex align-items-start gap-2 small text-dark">
-                        <CheckCircle2
-                          size={16}
-                          style={{ color: "#6aa832", flexShrink: 0, marginTop: "2px" }}
-                        />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                {(product.highlights || []).length > 0 && (
+                  <div className="mt-4">
+                    <h6 className="fw-bold mb-3" style={{ color: "#0b3937" }}>
+                      What Is Inside This Edition
+                    </h6>
+                    <ul className="list-unstyled d-flex flex-column gap-2 mb-0">
+                      {(product.highlights || []).map((item, idx) => (
+                        <li key={idx} className="d-flex align-items-start gap-2 small text-dark">
+                          <CheckCircle2
+                            size={16}
+                            style={{ color: "#6aa832", flexShrink: 0, marginTop: "2px" }}
+                          />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
 
               {/* Right Details & License Selector */}
@@ -131,9 +139,9 @@ export default function ProductDetailClient({ product }) {
                     ))}
                   </div>
                   <strong className="small" style={{ color: "#0b3937" }}>
-                    {product.rating.toFixed(1)}
+                    {Number(product.rating ?? 4.9).toFixed(1)}
                   </strong>
-                  <span className="small text-muted">({product.reviewCount} verified reviews)</span>
+                  <span className="small text-muted">({product.reviewCount ?? 1} verified reviews)</span>
                 </div>
 
                 <p className="text-secondary mb-3" style={{ fontSize: "15.5px", lineHeight: 1.65 }}>
@@ -141,7 +149,7 @@ export default function ProductDetailClient({ product }) {
                 </p>
 
                 <div className="d-flex flex-wrap gap-2 mb-4">
-                  {product.fileFormats.map((fmt) => (
+                  {(product.fileFormats || ["Instant PDF"]).map((fmt) => (
                     <span
                       key={fmt}
                       className="badge rounded-pill px-3 py-2"
@@ -227,20 +235,26 @@ export default function ProductDetailClient({ product }) {
                 </div>
 
                 {/* Live Sample Preview */}
-                <div
-                  className="p-3 rounded-3 mb-4"
-                  style={{
-                    backgroundColor: "#f1f5f4",
-                    borderLeft: "4px solid #0b3937",
-                  }}
-                >
-                  <div className="fw-bold small mb-1" style={{ color: "#0b3937" }}>
-                    Sample Excerpt: {product.sampleTitle}
+                {(product.sampleTitle || product.sampleBody) && (
+                  <div
+                    className="p-3 rounded-3 mb-4"
+                    style={{
+                      backgroundColor: "#f1f5f4",
+                      borderLeft: "4px solid #0b3937",
+                    }}
+                  >
+                    {product.sampleTitle && (
+                      <div className="fw-bold small mb-1" style={{ color: "#0b3937" }}>
+                        Sample Excerpt: {product.sampleTitle}
+                      </div>
+                    )}
+                    {product.sampleBody && (
+                      <p className="small text-secondary mb-0" style={{ fontFamily: "monospace", lineHeight: 1.55 }}>
+                        {product.sampleBody}
+                      </p>
+                    )}
                   </div>
-                  <p className="small text-secondary mb-0" style={{ fontFamily: "monospace", lineHeight: 1.55 }}>
-                    {product.sampleBody}
-                  </p>
-                </div>
+                )}
 
                 <div className="d-flex flex-column flex-sm-row gap-3 mb-3">
                   <button
@@ -263,7 +277,7 @@ export default function ProductDetailClient({ product }) {
 
                   <button
                     type="button"
-                    onClick={() => addToBasket(product.slug, license, 1, true)}
+                    onClick={() => addToBasket(product.slug, license, 1, true, product)}
                     className="btn fw-bold py-3 px-4"
                     style={{
                       backgroundColor: "#0b3937",
@@ -271,7 +285,7 @@ export default function ProductDetailClient({ product }) {
                       borderRadius: "10px",
                     }}
                   >
-                    Add to Basket
+                    Add to Cart
                   </button>
                 </div>
 

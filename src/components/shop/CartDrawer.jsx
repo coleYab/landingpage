@@ -1,12 +1,14 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { X, ShoppingBag, Trash2, Lock, Plus, Minus, ArrowRight, Tag, FileText } from "lucide-react";
 import { useAppContext } from "@/context/ContextProvider";
 import { trackShopCheckout } from "@/lib/analytics";
 import { toast } from "react-toastify";
 
 export default function CartDrawer() {
+  const pathname = usePathname();
   const {
     basketItems,
     totalCount,
@@ -21,14 +23,116 @@ export default function CartDrawer() {
   } = useAppContext();
 
   const [checkingOut, setCheckingOut] = useState(false);
+  const itemsScrollRef = useRef(null);
+
+  useEffect(() => {
+    const isLocked = isCartOpen && !pathname?.startsWith("/admin");
+    if (!isLocked) return undefined;
+
+    const htmlEl = document.documentElement;
+    const bodyEl = document.body;
+    const scrollY = window.scrollY;
+    const scrollX = window.scrollX;
+    const lockedPath = window.location.pathname;
+
+    const prevHtmlOverflow = htmlEl.style.overflow;
+    const prevHtmlOverscroll = htmlEl.style.overscrollBehavior;
+    const prevHtmlScrollBehavior = htmlEl.style.scrollBehavior;
+    const prevBodyPosition = bodyEl.style.position;
+    const prevBodyTop = bodyEl.style.top;
+    const prevBodyLeft = bodyEl.style.left;
+    const prevBodyRight = bodyEl.style.right;
+    const prevBodyWidth = bodyEl.style.width;
+    const prevBodyOverflow = bodyEl.style.overflow;
+    const prevBodyPaddingRight = bodyEl.style.paddingRight;
+    const prevBodyOverscroll = bodyEl.style.overscrollBehavior;
+
+    const scrollbarWidth = window.innerWidth - htmlEl.clientWidth;
+    if (scrollbarWidth > 0) {
+      const currentPaddingRight = parseFloat(window.getComputedStyle(bodyEl).paddingRight || "0");
+      bodyEl.style.paddingRight = `${currentPaddingRight + scrollbarWidth}px`;
+    }
+
+    htmlEl.style.overflow = "hidden";
+    htmlEl.style.overscrollBehavior = "none";
+    bodyEl.style.position = "fixed";
+    bodyEl.style.top = `-${scrollY}px`;
+    bodyEl.style.left = `-${scrollX}px`;
+    bodyEl.style.right = "0";
+    bodyEl.style.width = "100%";
+    bodyEl.style.overflow = "hidden";
+    bodyEl.style.overscrollBehavior = "none";
+
+    const handleWheel = (event) => {
+      const itemsEl = itemsScrollRef.current;
+      if (!itemsEl || !itemsEl.contains(event.target)) {
+        event.preventDefault();
+        return;
+      }
+      const { scrollTop, scrollHeight, clientHeight } = itemsEl;
+      if (scrollHeight <= clientHeight + 1) {
+        event.preventDefault();
+        return;
+      }
+      const atTop = scrollTop <= 0 && event.deltaY < 0;
+      const atBottom = scrollTop + clientHeight >= scrollHeight - 1 && event.deltaY > 0;
+      if (atTop || atBottom) {
+        event.preventDefault();
+      }
+    };
+
+    const handleTouchMove = (event) => {
+      const itemsEl = itemsScrollRef.current;
+      if (!itemsEl || !itemsEl.contains(event.target) || itemsEl.scrollHeight <= itemsEl.clientHeight + 1) {
+        event.preventDefault();
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsCartOpen(false);
+      }
+    };
+
+    document.addEventListener("wheel", handleWheel, { passive: false, capture: true });
+    document.addEventListener("touchmove", handleTouchMove, { passive: false, capture: true });
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("wheel", handleWheel, { capture: true });
+      document.removeEventListener("touchmove", handleTouchMove, { capture: true });
+      window.removeEventListener("keydown", handleKeyDown);
+
+      htmlEl.style.overflow = prevHtmlOverflow;
+      htmlEl.style.overscrollBehavior = prevHtmlOverscroll;
+      bodyEl.style.position = prevBodyPosition;
+      bodyEl.style.top = prevBodyTop;
+      bodyEl.style.left = prevBodyLeft;
+      bodyEl.style.right = prevBodyRight;
+      bodyEl.style.width = prevBodyWidth;
+      bodyEl.style.overflow = prevBodyOverflow;
+      bodyEl.style.paddingRight = prevBodyPaddingRight;
+      bodyEl.style.overscrollBehavior = prevBodyOverscroll;
+
+      if (window.location.pathname === lockedPath) {
+        htmlEl.style.scrollBehavior = "auto";
+        window.scrollTo(scrollX, scrollY);
+        htmlEl.style.scrollBehavior = prevHtmlScrollBehavior;
+      }
+    };
+  }, [isCartOpen, pathname, setIsCartOpen]);
+
+  if (pathname?.startsWith("/admin")) {
+    return null;
+  }
 
   if (!isCartOpen) {
     return (
       <button
         type="button"
         onClick={() => setIsCartOpen(true)}
-        aria-label={`Open shopping basket (${totalCount} items)`}
-        title="Open Basket"
+        aria-label={`Open shopping cart (${totalCount} items)`}
+        title="Open Cart"
         className="d-inline-flex align-items-center justify-content-center"
         style={{
           position: "fixed",
@@ -123,22 +227,25 @@ export default function CartDrawer() {
           backgroundColor: "rgba(11, 57, 55, 0.45)",
           backdropFilter: "blur(3px)",
           zIndex: 1049,
+          overscrollBehavior: "contain",
+          touchAction: "none",
         }}
       />
 
       <aside
-        aria-label="Shopping basket"
+        aria-label="Shopping cart"
         style={{
           position: "fixed",
           top: 0,
+          bottom: 0,
           right: 0,
-          height: "100vh",
           width: "min(440px, 100vw)",
           backgroundColor: "#ffffff",
           zIndex: 1050,
           display: "flex",
           flexDirection: "column",
           boxShadow: "-12px 0 36px rgba(11, 57, 55, 0.2)",
+          overscrollBehavior: "contain",
         }}
       >
         <div
@@ -163,7 +270,7 @@ export default function CartDrawer() {
             </span>
             <div>
               <h5 className="mb-0 fw-bold" style={{ color: "#ffffff", fontSize: "16.5px" }}>
-                Your Basket
+                Your Cart
               </h5>
               <div style={{ fontSize: "11.5px", color: "#b9dad3" }}>
                 {totalCount} {totalCount === 1 ? "item" : "items"} &bull; Instant digital delivery
@@ -173,7 +280,7 @@ export default function CartDrawer() {
           <button
             type="button"
             onClick={() => setIsCartOpen(false)}
-            aria-label="Close basket"
+            aria-label="Close cart"
             className="d-inline-flex align-items-center justify-content-center rounded-circle"
             style={{
               width: "34px",
@@ -188,7 +295,11 @@ export default function CartDrawer() {
           </button>
         </div>
 
-        <div className="flex-grow-1 overflow-auto px-4 py-3" style={{ backgroundColor: "#f9fbfa" }}>
+        <div
+          ref={itemsScrollRef}
+          className="flex-grow-1 overflow-auto px-4 py-3"
+          style={{ backgroundColor: "#f9fbfa", minHeight: 0, overscrollBehavior: "contain" }}
+        >
           {basketItems.length === 0 ? (
             <div className="text-center py-5">
               <div
@@ -203,7 +314,7 @@ export default function CartDrawer() {
                 <ShoppingBag size={30} />
               </div>
               <h6 className="fw-bold" style={{ color: "#0b3937" }}>
-                Your basket is currently empty
+                Your cart is currently empty
               </h6>
               <p className="text-muted small mb-4">
                 Browse Prompt Libraries, Toolkits, Playbooks, Handbooks &amp; Frameworks for instant download.

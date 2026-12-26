@@ -647,14 +647,23 @@
     }
   }
   &__bar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
     height: 45px;
     width: 45px;
     border-radius: 50%;
-    line-height: 45px;
+    line-height: 1;
     text-align: center;
     background-color: var(--tp-common-white);
     color: var(--tp-common-black);
     font-size: 18px;
+    & i,
+    & svg {
+      display: block;
+      line-height: 1;
+    }
   }
 }
 

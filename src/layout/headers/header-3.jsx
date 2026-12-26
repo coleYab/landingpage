@@ -2,6 +2,7 @@
 import Offcanvus from "@/common/offcanvus";
 import Link from "next/link";
 import React, { useState } from "react";
+import { Menu } from "lucide-react";
 import NavMenu from "./nav-menu";
 import Image from "next/image";
 
@@ -91,10 +92,21 @@ const HeaderThree = () => {
                   <button
                     type="button"
                     aria-label="Open mobile menu"
-                    className="header-bottom__bar tp-menu-bar d-lg-none border-0 bg-transparent p-2"
+                    className="header-bottom__bar tp-menu-bar d-inline-flex d-lg-none align-items-center justify-content-center p-0"
+                    style={{
+                      width: "44px",
+                      height: "44px",
+                      minWidth: "44px",
+                      borderRadius: "50%",
+                      border: "1px solid #d5e2de",
+                      backgroundColor: "#ffffff",
+                      color: "#0b3937",
+                      lineHeight: 1,
+                      boxShadow: "0 2px 8px rgba(11, 57, 55, 0.08)",
+                    }}
                     onClick={() => setSidebarOpen(true)}
                   >
-                    <i className="fal fa-bars"></i>
+                    <Menu size={20} strokeWidth={2.2} aria-hidden="true" />
                   </button>
                 </div>
               </div>

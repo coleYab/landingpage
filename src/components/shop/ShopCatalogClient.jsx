@@ -1,5 +1,5 @@
 "use client";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import HeaderThree from "@/layout/headers/header-3";
 import FooterThree from "@/layout/footers/footer-3";
@@ -12,16 +12,35 @@ import {
 import { useAppContext } from "@/context/ContextProvider";
 import { Search, Star } from "lucide-react";
 
-export default function ShopCatalogClient() {
+export default function ShopCatalogClient({ initialProducts = SHOP_PRODUCTS }) {
+  const products = Array.isArray(initialProducts) ? initialProducts : SHOP_PRODUCTS;
   const [selectedFormat, setSelectedFormat] = useState("All");
   const [selectedFunction, setSelectedFunction] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { addToBasket } = useAppContext();
+  const { addToBasket, registerCatalogProducts } = useAppContext();
+
+  useEffect(() => {
+    registerCatalogProducts?.(products);
+  }, [products, registerCatalogProducts]);
+
+  const formatOptions = useMemo(() => {
+    const extras = products
+      .map((p) => p.format)
+      .filter((f) => f && !SHOP_FORMATS.includes(f));
+    return [...SHOP_FORMATS, ...new Set(extras)];
+  }, [products]);
+
+  const functionOptions = useMemo(() => {
+    const extras = products
+      .map((p) => p.functionArea)
+      .filter((fn) => fn && !SHOP_FUNCTIONS.includes(fn));
+    return [...SHOP_FUNCTIONS, ...new Set(extras)];
+  }, [products]);
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return SHOP_PRODUCTS.filter((p) => {
+    return products.filter((p) => {
       const formatOk = selectedFormat === "All" || p.format === selectedFormat;
       const fnOk =
         selectedFunction === "All" ||
@@ -29,13 +48,13 @@ export default function ShopCatalogClient() {
         (p.secondaryFunctions || []).includes(selectedFunction);
       const searchOk =
         !q ||
-        p.title.toLowerCase().includes(q) ||
-        p.shortDescription.toLowerCase().includes(q) ||
-        p.format.toLowerCase().includes(q) ||
-        p.functionArea.toLowerCase().includes(q);
+        (p.title || "").toLowerCase().includes(q) ||
+        (p.shortDescription || "").toLowerCase().includes(q) ||
+        (p.format || "").toLowerCase().includes(q) ||
+        (p.functionArea || "").toLowerCase().includes(q);
       return formatOk && fnOk && searchOk;
     });
-  }, [selectedFormat, selectedFunction, searchQuery]);
+  }, [products, selectedFormat, selectedFunction, searchQuery]);
 
   return (
     <>
@@ -78,9 +97,9 @@ export default function ShopCatalogClient() {
             </div>
           </div>
 
-          {/* 6 Formats Filter Row */}
+          {/* Formats Filter Row */}
           <div className="d-flex flex-wrap gap-2 mb-2">
-            {SHOP_FORMATS.map((fmt) => {
+            {formatOptions.map((fmt) => {
               const active = selectedFormat === fmt;
               return (
                 <button
@@ -100,9 +119,9 @@ export default function ShopCatalogClient() {
             })}
           </div>
 
-          {/* 6 Functions Filter Row */}
+          {/* Functions Filter Row */}
           <div className="d-flex flex-wrap gap-2 mb-4 pb-2">
-            {SHOP_FUNCTIONS.map((fn) => {
+            {functionOptions.map((fn) => {
               const active = selectedFunction === fn;
               return (
                 <button
@@ -179,8 +198,8 @@ export default function ShopCatalogClient() {
 
                       <div className="d-flex align-items-center gap-1 small mb-2">
                         <Star size={14} fill="#f59e0b" color="#f59e0b" />
-                        <strong style={{ color: "#0b3937" }}>{product.rating.toFixed(1)}</strong>
-                        <span className="text-muted">({product.reviewCount})</span>
+                        <strong style={{ color: "#0b3937" }}>{Number(product.rating ?? 4.9).toFixed(1)}</strong>
+                        <span className="text-muted">({product.reviewCount ?? 1})</span>
                       </div>
 
                       <p className="text-muted small mb-3" style={{ lineHeight: 1.5 }}>
@@ -208,11 +227,11 @@ export default function ShopCatalogClient() {
                         </Link>
                         <button
                           type="button"
-                          onClick={() => addToBasket(product.slug, "individual", 1, true)}
+                          onClick={() => addToBasket(product.slug, "individual", 1, true, product)}
                           className="btn btn-sm rounded-3 fw-bold"
                           style={{ backgroundColor: "#a9fa60", color: "#0b3937" }}
                         >
-                          Add to Basket
+                          Add to Cart
                         </button>
                       </div>
                     </div>
