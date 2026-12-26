@@ -4,7 +4,7 @@ import HeaderThree from "@/layout/headers/header-3";
 import FooterThree from "@/layout/footers/footer-3";
 import NewsletterCapture from "@/components/common/NewsletterCapture";
 import { getAllResources, getResourceBySlug } from "@/lib/resources-cms";
-import { getShopProductBySlug } from "@/data/shop-data";
+import { getProductBySlug } from "@/lib/persistence";
 import { ArrowLeft, ArrowRight, Clock, ShoppingBag, User } from "lucide-react";
 
 export async function generateStaticParams() {
@@ -41,7 +41,7 @@ export default async function ResourceDetailPage({ params }) {
   if (!article) notFound();
 
   const relatedProduct = article.relatedShopSlug
-    ? getShopProductBySlug(article.relatedShopSlug)
+    ? await getProductBySlug(article.relatedShopSlug)
     : null;
 
   const jsonLd = {

@@ -1,8 +1,9 @@
 import crypto from "crypto";
-import { getShopProductBySlug, getUnitPricePence } from "@/data/shop-data";
+import { getUnitPricePence } from "@/data/shop-data";
 import {
   createOrGetOrderIdempotent,
   findOrderBySessionId,
+  getProductBySlug,
 } from "./persistence";
 import { generateVatReceiptPdf } from "./pdf";
 import { sendShopFulfillmentEmail } from "./email";
@@ -29,25 +30,27 @@ export async function fulfillShopCheckoutSession(session, siteUrl) {
     parsedItems = [];
   }
 
-  const orderItems = parsedItems
-    .map((raw) => {
-      const product = getShopProductBySlug(raw.slug);
-      if (!product) return null;
-      const license = raw.license === "team" ? "team" : "individual";
-      const quantity = Math.max(1, Math.min(20, Number(raw.quantity) || 1));
-      return {
-        slug: product.slug,
-        title: product.title,
-        format: product.format,
-        functionArea: product.functionArea,
-        license,
-        quantity,
-        unitPricePence: getUnitPricePence(product, license),
-        storageKey: product.storageKey,
-        fileFormats: product.fileFormats,
-      };
-    })
-    .filter(Boolean);
+  const orderItems = (
+    await Promise.all(
+      parsedItems.map(async (raw) => {
+        const product = await getProductBySlug(raw.slug, { includeInactive: true });
+        if (!product) return null;
+        const license = raw.license === "team" ? "team" : "individual";
+        const quantity = Math.max(1, Math.min(20, Number(raw.quantity) || 1));
+        return {
+          slug: product.slug,
+          title: product.title,
+          format: product.format,
+          functionArea: product.functionArea,
+          license,
+          quantity,
+          unitPricePence: getUnitPricePence(product, license),
+          storageKey: product.storageKey,
+          fileFormats: product.fileFormats,
+        };
+      })
+    )
+  ).filter(Boolean);
 
   if (orderItems.length === 0) {
     throw new Error("No valid shop items found on Stripe session metadata");

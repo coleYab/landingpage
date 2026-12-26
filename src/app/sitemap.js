@@ -1,6 +1,8 @@
-import { SHOP_PRODUCTS } from "@/data/shop-data";
+import { getPublicProducts } from "@/lib/persistence";
 import { CASE_STUDIES } from "@/data/our-work-data";
 import { getAllResources } from "@/lib/resources-cms";
+
+export const dynamic = "force-dynamic";
 
 export default async function sitemap() {
   const baseUrl =
@@ -32,7 +34,8 @@ export default async function sitemap() {
     priority: route === "" ? 1.0 : 0.8,
   }));
 
-  const shopRoutes = SHOP_PRODUCTS.map((p) => ({
+  const products = await getPublicProducts();
+  const shopRoutes = products.map((p) => ({
     url: `${baseUrl}/shop/${p.slug}`,
     lastModified: new Date(),
     changeFrequency: "weekly",

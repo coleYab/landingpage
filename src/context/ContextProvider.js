@@ -1,6 +1,6 @@
 "use client";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { getShopProductBySlug } from "@/data/shop-data";
+import { SHOP_PRODUCTS, getShopProductBySlug as getStaticProductBySlug } from "@/data/shop-data";
 import { trackShopAddToBasket } from "@/lib/analytics";
 
 export const AppContext = createContext();
@@ -17,6 +17,49 @@ const ContextProvider = ({ children }) => {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [promoCode, setPromoCode] = useState("");
+  const [catalogMap, setCatalogMap] = useState(() => {
+    const map = {};
+    for (const p of SHOP_PRODUCTS) {
+      map[p.slug] = p;
+    }
+    return map;
+  });
+
+  const registerCatalogProducts = useCallback((products = []) => {
+    if (!Array.isArray(products) || products.length === 0) return;
+    setCatalogMap((prev) => {
+      const next = { ...prev };
+      for (const p of products) {
+        if (p?.slug) next[p.slug] = p;
+      }
+      return next;
+    });
+  }, []);
+
+  const resolveProduct = useCallback(
+    (slug) => catalogMap[slug] || getStaticProductBySlug(slug),
+    [catalogMap]
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/shop/products", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.success && Array.isArray(data.products)) {
+          const freshMap = {};
+          for (const p of data.products) {
+            if (p?.slug) freshMap[p.slug] = p;
+          }
+          setCatalogMap(freshMap);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -24,8 +67,7 @@ const ContextProvider = ({ children }) => {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          // Validate stored SKUs against current catalog
-          const valid = parsed.filter((item) => getShopProductBySlug(item.slug));
+          const valid = parsed.filter((item) => item?.slug);
           setBasketItems(valid);
         }
       }
@@ -48,9 +90,19 @@ const ContextProvider = ({ children }) => {
   const handleMouseEnter = () => setIsEnter(true);
   const handleMouseLeave = () => setIsEnter(false);
 
-  const addToBasket = (slug, license = "individual", quantity = 1, openDrawer = true) => {
-    const product = getShopProductBySlug(slug);
+  const addToBasket = (
+    slug,
+    license = "individual",
+    quantity = 1,
+    openDrawer = true,
+    productOverride = null
+  ) => {
+    const product = productOverride || resolveProduct(slug);
     if (!product) return;
+
+    if (productOverride?.slug) {
+      setCatalogMap((prev) => ({ ...prev, [productOverride.slug]: productOverride }));
+    }
 
     const unitPriceGbp =
       license === "team" ? product.teamPriceGbp : product.individualPriceGbp;
@@ -103,7 +155,7 @@ const ContextProvider = ({ children }) => {
   };
 
   const updateItemLicense = (slug, oldLicense, newLicense) => {
-    const product = getShopProductBySlug(slug);
+    const product = resolveProduct(slug);
     if (!product || oldLicense === newLicense) return;
 
     const newPrice =
@@ -156,12 +208,12 @@ const ContextProvider = ({ children }) => {
   const enrichedBasket = useMemo(() => {
     return basketItems
       .map((item) => {
-        const product = getShopProductBySlug(item.slug);
+        const product = resolveProduct(item.slug) || (item.title ? item : null);
         if (!product) return null;
         const unitPriceGbp =
           item.license === "team"
-            ? product.teamPriceGbp
-            : product.individualPriceGbp;
+            ? Number(product.teamPriceGbp ?? item.unitPriceGbp ?? 0)
+            : Number(product.individualPriceGbp ?? item.unitPriceGbp ?? 0);
         return {
           ...item,
           title: product.title,
@@ -172,7 +224,7 @@ const ContextProvider = ({ children }) => {
         };
       })
       .filter(Boolean);
-  }, [basketItems]);
+  }, [basketItems, resolveProduct]);
 
   const subtotalGbp = useMemo(
     () => enrichedBasket.reduce((sum, item) => sum + item.lineTotalGbp, 0),
@@ -200,6 +252,7 @@ const ContextProvider = ({ children }) => {
     updateItemLicense,
     updateItemQuantity,
     clearBasket,
+    registerCatalogProducts,
   };
 
   return <AppContext.Provider value={values}>{children}</AppContext.Provider>;

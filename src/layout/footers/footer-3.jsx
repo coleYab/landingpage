@@ -25,6 +25,7 @@ const footer_content = {
         { name: "Resources", link: "/resources" },
         { name: "AI Readiness", link: "/ai-readiness-assessment" },
         { name: "Book Consultation", link: "/book" },
+        { name: "Admin Portal", link: "/admin" },
       ],
     },
     {

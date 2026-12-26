@@ -61,7 +61,8 @@ const HERO_PREVIEW_MODULES = [
   },
 ];
 
-export default function AcademyPageClient() {
+export default function AcademyPageClient({ initialCourses = ACADEMY_COURSES }) {
+  const courses = Array.isArray(initialCourses) ? initialCourses : ACADEMY_COURSES;
   const [activeCategory, setActiveCategory] = useState("all");
   const [activePreviewModuleId, setActivePreviewModuleId] = useState(3);
   const activePreviewModule =
@@ -70,8 +71,8 @@ export default function AcademyPageClient() {
 
   const filteredCourses =
     activeCategory === "all"
-      ? ACADEMY_COURSES
-      : ACADEMY_COURSES.filter((c) => c.tracks.includes(activeCategory));
+      ? courses
+      : courses.filter((c) => (c.tracks || []).includes(activeCategory));
 
   return (
     <>

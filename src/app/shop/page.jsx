@@ -1,4 +1,7 @@
 import ShopCatalogClient from "@/components/shop/ShopCatalogClient";
+import { getPublicProducts } from "@/lib/persistence";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Digital Resource Shop | Prompt Libraries, Toolkits & Playbooks | Axonova",
@@ -18,6 +21,7 @@ export const metadata = {
   },
 };
 
-export default function ShopPage() {
-  return <ShopCatalogClient />;
+export default async function ShopPage() {
+  const products = await getPublicProducts();
+  return <ShopCatalogClient initialProducts={products} />;
 }

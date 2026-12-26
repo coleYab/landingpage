@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { getShopProductBySlug, getUnitPricePence } from "@/data/shop-data";
+import { getUnitPricePence } from "@/data/shop-data";
+import { getProductBySlug } from "@/lib/persistence";
 import { getSiteUrl, getStripeClient, isStripeConfigured } from "@/lib/stripe";
 import { fulfillShopCheckoutSession } from "@/lib/shop-fulfillment";
 
@@ -19,7 +20,7 @@ export async function POST(request) {
     // Server-side catalog resolution: NEVER trust client prices
     const validatedItems = [];
     for (const raw of rawItems) {
-      const product = getShopProductBySlug(raw?.slug);
+      const product = await getProductBySlug(raw?.slug);
       if (!product) {
         return NextResponse.json(
           { success: false, error: `Unknown product SKU: ${raw?.slug}` },

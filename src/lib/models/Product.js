@@ -2,39 +2,30 @@ import mongoose from "mongoose";
 
 const productSchema = new mongoose.Schema(
   {
-    slug: { type: String, required: true, unique: true },
-    sku: { type: String, required: true, unique: true },
-    title: { type: String, required: true },
+    slug: { type: String, required: true, unique: true, trim: true },
+    sku: { type: String, required: true, unique: true, trim: true },
+    title: { type: String, required: true, trim: true },
     shortDescription: { type: String, required: true },
-    format: {
+    format: { type: String, required: true, default: "Prompt Libraries" },
+    functionArea: { type: String, required: true, default: "HR" },
+    secondaryFunctions: { type: [String], default: [] },
+    badge: { type: String, default: "Instant Download" },
+    individualPriceGbp: { type: Number, required: true, min: 0 },
+    teamPriceGbp: { type: Number, required: true, min: 0 },
+    rating: { type: Number, default: 4.9, min: 0, max: 5 },
+    reviewCount: { type: Number, default: 1, min: 0 },
+    fileFormats: { type: [String], default: ["Instant PDF"] },
+    storageKey: {
       type: String,
-      enum: [
-        "Prompt Libraries",
-        "Toolkits",
-        "Playbooks",
-        "Handbooks",
-        "Books",
-        "Frameworks",
-      ],
       required: true,
+      default: "hr-hrbp-ai-prompt-library.pdf",
     },
-    functionArea: {
-      type: String,
-      enum: [
-        "HR",
-        "Talent Acquisition",
-        "L&D",
-        "Performance Management",
-        "HRBP",
-        "Risk Management",
-      ],
-      required: true,
-    },
-    individualPriceGbp: { type: Number, required: true },
-    teamPriceGbp: { type: Number, required: true },
-    fileFormats: { type: [String], default: [] },
-    storageKey: { type: String, required: true },
+    coverTheme: { type: String, default: "dark-lime" },
+    sampleTitle: { type: String, default: "" },
+    sampleBody: { type: String, default: "" },
+    highlights: { type: [String], default: [] },
     active: { type: Boolean, default: true },
+    sortOrder: { type: Number, default: 0 },
   },
   { timestamps: true }
 );

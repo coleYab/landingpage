@@ -8,7 +8,7 @@ export default function robots() {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/shop/success", "/book/success", "/newsletter/"],
+        disallow: ["/api/", "/admin", "/shop/success", "/book/success", "/newsletter/"],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

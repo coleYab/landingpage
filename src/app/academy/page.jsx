@@ -1,4 +1,7 @@
 import AcademyPageClient from "@/components/academy/AcademyPageClient";
+import { getPublicCourses } from "@/lib/persistence";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Axonova AI Academy of London | Practical AI Courses & Certificates",
@@ -18,6 +21,7 @@ export const metadata = {
   },
 };
 
-export default function AcademyPage() {
-  return <AcademyPageClient />;
+export default async function AcademyPage() {
+  const courses = await getPublicCourses();
+  return <AcademyPageClient initialCourses={courses} />;
 }
