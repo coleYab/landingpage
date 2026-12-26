@@ -1,4 +1,5 @@
 import fs from "fs/promises";
+import os from "os";
 import path from "path";
 import mongoose from "mongoose";
 import { dbConnect, isDbConfigured } from "./db";
@@ -12,7 +13,22 @@ import { CatalogMeta } from "./models/CatalogMeta";
 import { SHOP_PRODUCTS } from "@/data/shop-data";
 import { ACADEMY_COURSES } from "@/data/academy-data";
 
-const LOCAL_DATA_DIR = path.join(process.cwd(), ".local-data");
+const IS_READONLY_RUNTIME = Boolean(
+  process.env.VERCEL ||
+    process.env.VERCEL_ENV ||
+    process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+const REPO_LOCAL_DATA_DIR = path.join(process.cwd(), ".local-data");
+const TMP_LOCAL_DATA_DIR = path.join(os.tmpdir(), "axonova-local-data");
+let activeLocalDataDir = IS_READONLY_RUNTIME
+  ? TMP_LOCAL_DATA_DIR
+  : REPO_LOCAL_DATA_DIR;
+
+function isReadOnlyFsError(err) {
+  return Boolean(
+    err && (err.code === "EROFS" || err.code === "EACCES" || err.code === "EPERM")
+  );
+}
 
 function serializeValue(val) {
   if (val === null || val === undefined) return val;
@@ -37,40 +53,66 @@ export function slugifyText(text) {
     .replace(/^-+|-+$/g, "");
 }
 
-async function readLocalObject(name, fallback = {}) {
-  try {
-    const file = path.join(LOCAL_DATA_DIR, `${name}.json`);
-    const raw = await fs.readFile(file, "utf-8");
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
-      ? parsed
-      : fallback;
-  } catch {
-    return fallback;
+async function readLocalJson(name, fallback, validator) {
+  const dirs =
+    activeLocalDataDir === TMP_LOCAL_DATA_DIR
+      ? [TMP_LOCAL_DATA_DIR, REPO_LOCAL_DATA_DIR]
+      : [REPO_LOCAL_DATA_DIR];
+  for (const dir of dirs) {
+    try {
+      const file = path.join(dir, `${name}.json`);
+      const raw = await fs.readFile(file, "utf-8");
+      const parsed = JSON.parse(raw);
+      if (validator(parsed)) return parsed;
+    } catch {
+      // Try next directory or return fallback
+    }
   }
+  return fallback;
+}
+
+async function writeLocalJson(name, payload) {
+  const targetDir = activeLocalDataDir;
+  try {
+    await fs.mkdir(targetDir, { recursive: true });
+    await fs.writeFile(
+      path.join(targetDir, `${name}.json`),
+      JSON.stringify(payload, null, 2),
+      "utf-8"
+    );
+  } catch (err) {
+    if (isReadOnlyFsError(err) && targetDir !== TMP_LOCAL_DATA_DIR) {
+      activeLocalDataDir = TMP_LOCAL_DATA_DIR;
+      await fs.mkdir(TMP_LOCAL_DATA_DIR, { recursive: true });
+      await fs.writeFile(
+        path.join(TMP_LOCAL_DATA_DIR, `${name}.json`),
+        JSON.stringify(payload, null, 2),
+        "utf-8"
+      );
+      return;
+    }
+    throw err;
+  }
+}
+
+async function readLocalObject(name, fallback = {}) {
+  return readLocalJson(
+    name,
+    fallback,
+    (parsed) => parsed && typeof parsed === "object" && !Array.isArray(parsed)
+  );
 }
 
 async function writeLocalObject(name, obj) {
-  await fs.mkdir(LOCAL_DATA_DIR, { recursive: true });
-  const file = path.join(LOCAL_DATA_DIR, `${name}.json`);
-  await fs.writeFile(file, JSON.stringify(obj, null, 2), "utf-8");
+  await writeLocalJson(name, obj);
 }
 
 async function readLocalCollection(name) {
-  try {
-    const file = path.join(LOCAL_DATA_DIR, `${name}.json`);
-    const raw = await fs.readFile(file, "utf-8");
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+  return readLocalJson(name, [], (parsed) => Array.isArray(parsed));
 }
 
 async function writeLocalCollection(name, records) {
-  await fs.mkdir(LOCAL_DATA_DIR, { recursive: true });
-  const file = path.join(LOCAL_DATA_DIR, `${name}.json`);
-  await fs.writeFile(file, JSON.stringify(records, null, 2), "utf-8");
+  await writeLocalJson(name, records);
 }
 
 function makeLocalId(prefix) {
@@ -491,6 +533,17 @@ function normalizeProductInput(input, existing = null) {
   };
 }
 
+function getStaticSeededProducts() {
+  return SHOP_PRODUCTS.map((p, idx) =>
+    serializeValue({
+      _id: `seed_prod_${idx}`,
+      ...p,
+      active: true,
+      sortOrder: idx,
+    })
+  );
+}
+
 async function ensureProductsSeeded() {
   if (isDbConfigured()) {
     await dbConnect();
@@ -534,24 +587,37 @@ async function ensureProductsSeeded() {
 }
 
 export async function getAllProducts({ includeInactive = true } = {}) {
-  await ensureProductsSeeded();
   if (isDbConfigured()) {
-    await dbConnect();
-    const filter = includeInactive ? {} : { active: { $ne: false } };
-    const docs = await Product.find(filter)
-      .sort({ sortOrder: 1, createdAt: 1 })
-      .lean();
-    return docs.map(serializeValue);
+    try {
+      await ensureProductsSeeded();
+      await dbConnect();
+      const filter = includeInactive ? {} : { active: { $ne: false } };
+      const docs = await Product.find(filter)
+        .sort({ sortOrder: 1, createdAt: 1 })
+        .lean();
+      return docs.map(serializeValue);
+    } catch (err) {
+      console.error("MongoDB getAllProducts failed, using catalog fallback:", err?.message);
+      return getStaticSeededProducts();
+    }
   }
 
-  const items = await readLocalCollection("products");
-  const filtered = includeInactive
-    ? items
-    : items.filter((p) => p.active !== false);
-  return filtered
-    .slice()
-    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
-    .map(serializeValue);
+  try {
+    await ensureProductsSeeded();
+    const items = await readLocalCollection("products");
+    if (items.length > 0) {
+      const filtered = includeInactive
+        ? items
+        : items.filter((p) => p.active !== false);
+      return filtered
+        .slice()
+        .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+        .map(serializeValue);
+    }
+  } catch (err) {
+    console.warn("Local products store unavailable, serving static catalog:", err?.message);
+  }
+  return getStaticSeededProducts();
 }
 
 export async function getPublicProducts() {
@@ -561,22 +627,35 @@ export async function getPublicProducts() {
 export async function getProductBySlug(slug, { includeInactive = false } = {}) {
   if (!slug) return null;
   const normalized = String(slug).trim();
-  await ensureProductsSeeded();
 
   if (isDbConfigured()) {
-    await dbConnect();
-    const query = includeInactive
-      ? { slug: normalized }
-      : { slug: normalized, active: { $ne: false } };
-    const doc = await Product.findOne(query).lean();
-    return doc ? serializeValue(doc) : null;
+    try {
+      await ensureProductsSeeded();
+      await dbConnect();
+      const query = includeInactive
+        ? { slug: normalized }
+        : { slug: normalized, active: { $ne: false } };
+      const doc = await Product.findOne(query).lean();
+      return doc ? serializeValue(doc) : null;
+    } catch (err) {
+      console.error("MongoDB getProductBySlug failed, using catalog fallback:", err?.message);
+      return getStaticSeededProducts().find((p) => p.slug === normalized) || null;
+    }
   }
 
-  const items = await readLocalCollection("products");
-  const found = items.find(
-    (p) => p.slug === normalized && (includeInactive || p.active !== false)
-  );
-  return found ? serializeValue(found) : null;
+  try {
+    await ensureProductsSeeded();
+    const items = await readLocalCollection("products");
+    if (items.length > 0) {
+      const found = items.find(
+        (p) => p.slug === normalized && (includeInactive || p.active !== false)
+      );
+      return found ? serializeValue(found) : null;
+    }
+  } catch (err) {
+    console.warn("Local product lookup unavailable, serving static catalog:", err?.message);
+  }
+  return getStaticSeededProducts().find((p) => p.slug === normalized) || null;
 }
 
 export async function createProduct(input) {
@@ -769,6 +848,17 @@ function normalizeCourseInput(input, existing = null) {
   };
 }
 
+function getStaticSeededCourses() {
+  return ACADEMY_COURSES.map((c, idx) =>
+    serializeValue({
+      _id: `seed_crs_${idx}`,
+      ...c,
+      active: true,
+      sortOrder: idx,
+    })
+  );
+}
+
 async function ensureCoursesSeeded() {
   if (isDbConfigured()) {
     await dbConnect();
@@ -812,24 +902,37 @@ async function ensureCoursesSeeded() {
 }
 
 export async function getAllCourses({ includeInactive = true } = {}) {
-  await ensureCoursesSeeded();
   if (isDbConfigured()) {
-    await dbConnect();
-    const filter = includeInactive ? {} : { active: { $ne: false } };
-    const docs = await Course.find(filter)
-      .sort({ sortOrder: 1, createdAt: 1 })
-      .lean();
-    return docs.map(serializeValue);
+    try {
+      await ensureCoursesSeeded();
+      await dbConnect();
+      const filter = includeInactive ? {} : { active: { $ne: false } };
+      const docs = await Course.find(filter)
+        .sort({ sortOrder: 1, createdAt: 1 })
+        .lean();
+      return docs.map(serializeValue);
+    } catch (err) {
+      console.error("MongoDB getAllCourses failed, using catalog fallback:", err?.message);
+      return getStaticSeededCourses();
+    }
   }
 
-  const items = await readLocalCollection("courses");
-  const filtered = includeInactive
-    ? items
-    : items.filter((c) => c.active !== false);
-  return filtered
-    .slice()
-    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
-    .map(serializeValue);
+  try {
+    await ensureCoursesSeeded();
+    const items = await readLocalCollection("courses");
+    if (items.length > 0) {
+      const filtered = includeInactive
+        ? items
+        : items.filter((c) => c.active !== false);
+      return filtered
+        .slice()
+        .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+        .map(serializeValue);
+    }
+  } catch (err) {
+    console.warn("Local courses store unavailable, serving static catalog:", err?.message);
+  }
+  return getStaticSeededCourses();
 }
 
 export async function getPublicCourses() {

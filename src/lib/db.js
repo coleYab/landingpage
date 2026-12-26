@@ -7,7 +7,10 @@ if (!cached) {
 }
 
 export function isDbConfigured() {
-  return Boolean(process.env.MONGODB_URI);
+  const uri = (process.env.MONGODB_URI || "").trim();
+  if (!uri) return false;
+  if (uri.includes("cluster.example.mongodb.net")) return false;
+  return uri.startsWith("mongodb://") || uri.startsWith("mongodb+srv://");
 }
 
 /**
@@ -15,9 +18,9 @@ export function isDbConfigured() {
  * serverless / Next.js Route Handler invocations.
  */
 export async function dbConnect() {
-  const uri = process.env.MONGODB_URI;
-  if (!uri) {
-    throw new Error("MONGODB_URI environment variable is not set");
+  const uri = (process.env.MONGODB_URI || "").trim();
+  if (!uri || !isDbConfigured()) {
+    throw new Error("MONGODB_URI environment variable is not configured");
   }
 
   if (cached.conn) {
@@ -26,7 +29,10 @@ export async function dbConnect() {
 
   if (!cached.promise) {
     cached.promise = mongoose
-      .connect(uri, { bufferCommands: false })
+      .connect(uri, {
+        bufferCommands: false,
+        serverSelectionTimeoutMS: 5000,
+      })
       .then((mongooseInstance) => mongooseInstance);
   }
 

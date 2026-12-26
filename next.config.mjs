@@ -1,6 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  outputFileTracingIncludes: {
+    "/api/**/*": ["./storage/**/*"],
+    "/admin": ["./storage/**/*"],
+    "/resources/**/*": ["./content/**/*"],
+  },
   async redirects() {
     return [
       {
