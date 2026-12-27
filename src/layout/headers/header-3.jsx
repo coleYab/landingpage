@@ -1,6 +1,7 @@
 "use client";
 import Offcanvus from "@/common/offcanvus";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import React, { useState } from "react";
 import { Menu } from "lucide-react";
 import NavMenu from "./nav-menu";
@@ -8,9 +9,19 @@ import Image from "next/image";
 
 import logo from "@/assets/img/logo/logo-white.png";
 import logosmall from "@/assets/img/logo/logo-small.png";
+import academyLogoLight from "@/assets/img/academy/academy-logo-light.png";
+import academyMarkLight from "@/assets/img/academy/academy-mark-light.png";
 
 const HeaderThree = () => {
+  const pathname = usePathname();
+  const isAcademy = pathname?.startsWith("/academy");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const desktopLogo = isAcademy ? academyLogoLight : logo;
+  const mobileLogo = isAcademy ? academyMarkLight : logosmall;
+  const brandAlt = isAcademy
+    ? "Axonova AI Academy of London"
+    : "Axonova Consulting";
 
   return (
     <>
@@ -28,18 +39,28 @@ const HeaderThree = () => {
               <div className="header-bottom__logo flex-shrink-0">
                 <Link href="/" className="d-inline-flex align-items-center">
                   <Image
-                    src={logo}
-                    alt="Axonova Consulting"
+                    src={desktopLogo}
+                    alt={brandAlt}
                     priority
                     className="d-none d-lg-block"
-                    style={{ height: "36px", width: "auto", maxWidth: "155px", objectFit: "contain" }}
+                    style={{
+                      height: isAcademy ? "42px" : "36px",
+                      width: "auto",
+                      maxWidth: "155px",
+                      objectFit: "contain",
+                    }}
                   />
                   <Image
-                    src={logosmall}
-                    alt="Axonova Consulting"
+                    src={mobileLogo}
+                    alt={brandAlt}
                     priority
                     className="d-lg-none"
-                    style={{ height: "34px", width: "auto", maxWidth: "56px", objectFit: "contain" }}
+                    style={{
+                      height: isAcademy ? "28px" : "34px",
+                      width: "auto",
+                      maxWidth: isAcademy ? "84px" : "56px",
+                      objectFit: "contain",
+                    }}
                   />
                 </Link>
               </div>

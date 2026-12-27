@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Axonova AI Academy of London | Practical AI Courses & Certificates",
   description:
-    "Explore Axonova AI Academy of London: role-based AI training, live Zoom webinars, and practitioner memberships delivered via our Thinkific learning portal.",
+    "Explore Axonova AI Academy of London: role-based AI training, live Zoom webinars, and practitioner memberships delivered via our online learning portal.",
   alternates: {
     canonical: "https://axonovaconsulting.co.uk/academy",
   },

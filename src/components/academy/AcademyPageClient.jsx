@@ -17,6 +17,7 @@ import {
   CheckCircle2,
   Clock,
   ExternalLink,
+  GraduationCap,
   Layers,
   Play,
   ShieldCheck,
@@ -78,59 +79,31 @@ export default function AcademyPageClient({ initialCourses = ACADEMY_COURSES }) 
     <>
       <HeaderThree />
       <main>
-        {/* Hero Section matching 01-academy-london-page.jpg */}
+        {/* Hero Section */}
         <section
+          className="academy-hero"
           style={{
             background:
-              "radial-gradient(circle at 85% 20%, rgba(169, 250, 96, 0.14), transparent 45%), linear-gradient(135deg, #072826 0%, #0b3937 60%, #104946 100%)",
+              "radial-gradient(circle at 82% 18%, rgba(169, 250, 96, 0.16), transparent 46%), radial-gradient(circle at 12% 85%, rgba(28, 122, 114, 0.25), transparent 42%), linear-gradient(135deg, #062220 0%, #0b3937 58%, #114b47 100%)",
             color: "#ffffff",
-            paddingTop: "135px",
-            paddingBottom: "88px",
             position: "relative",
             overflow: "hidden",
           }}
         >
           <div className="container position-relative">
-            <div className="row align-items-center g-5">
+            <div className="row align-items-center g-4 g-lg-5">
               <div className="col-lg-6">
-                <div className="d-flex align-items-center gap-3 mb-4">
-                  <AcademyLogo variant="crest" dark={true} size={62} />
-                  <div>
-                    <div
-                      className="fw-bold"
-                      style={{
-                        fontSize: "15px",
-                        letterSpacing: "1.2px",
-                        color: "#ffffff",
-                      }}
-                    >
-                      AXONOVA AI ACADEMY
-                      <br />
-                      OF LONDON
-                    </div>
-                    <div
-                      className="d-flex align-items-center gap-2 mt-1"
-                      style={{ fontSize: "12px", color: "#a9fa60", fontWeight: 700 }}
-                    >
-                      <span
-                        style={{
-                          width: "7px",
-                          height: "7px",
-                          borderRadius: "50%",
-                          backgroundColor: "#a9fa60",
-                        }}
-                      />
-                      LONDON, UK &bull; THINKIFIC PORTAL
-                    </div>
-                  </div>
+                <div className="mb-3 mb-md-4">
+                  <AcademyLogo variant="full" dark={true} height={74} priority={true} />
                 </div>
 
                 <h1
                   className="fw-bold mb-3"
                   style={{
                     color: "#ffffff",
-                    fontSize: "clamp(2rem, 4vw, 3.15rem)",
+                    fontSize: "clamp(2rem, 3.8vw, 3.1rem)",
                     lineHeight: 1.12,
+                    letterSpacing: "-0.02em",
                   }}
                 >
                   Practical AI Training.{" "}
@@ -140,36 +113,44 @@ export default function AcademyPageClient({ initialCourses = ACADEMY_COURSES }) 
                 <p
                   className="mb-4"
                   style={{
-                    color: "#d6eae5",
-                    fontSize: "17px",
+                    color: "#d4eae4",
+                    fontSize: "clamp(15px, 1.4vw, 17px)",
                     lineHeight: 1.65,
                     maxWidth: "540px",
                   }}
                 >
                   Role-based executive, HR, and operational AI courses delivered through
-                  our dedicated Thinkific learning portal — with real workplace demos,
-                  progress monitoring, live Zoom clinics, and completion certificates.
+                  our dedicated online learning portal — featuring practical workplace
+                  demos, progress tracking, live Zoom clinics, and completion certificates.
                 </p>
 
-                <div className="d-flex flex-wrap gap-3 mb-4">
+                <div className="d-flex flex-column flex-sm-row flex-wrap gap-3 mb-4">
                   <a
                     href="#academy-catalog"
-                    className="btn fw-bold rounded-pill px-4 py-3"
+                    className="btn fw-bold rounded-pill d-inline-flex align-items-center justify-content-center gap-2"
                     style={{
-                      backgroundColor: "#a9fa60",
+                      background: "linear-gradient(135deg, #a9fa60 0%, #92ee3e 100%)",
                       color: "#0b3937",
                       fontSize: "15px",
+                      height: "48px",
+                      padding: "0 26px",
+                      whiteSpace: "nowrap",
+                      boxShadow: "0 10px 24px rgba(169, 250, 96, 0.24)",
                     }}
                   >
-                    Explore Courses
+                    Explore Courses <ArrowRight size={16} />
                   </a>
                   <Link
                     href="/book?session=strategy"
-                    className="btn fw-bold rounded-pill px-4 py-3"
+                    className="btn fw-bold rounded-pill d-inline-flex align-items-center justify-content-center"
                     style={{
-                      border: "1px solid rgba(255,255,255,0.4)",
+                      border: "1px solid rgba(255,255,255,0.38)",
+                      backgroundColor: "rgba(255,255,255,0.05)",
                       color: "#ffffff",
                       fontSize: "15px",
+                      height: "48px",
+                      padding: "0 26px",
+                      whiteSpace: "nowrap",
                     }}
                   >
                     Corporate Teams
@@ -177,18 +158,31 @@ export default function AcademyPageClient({ initialCourses = ACADEMY_COURSES }) 
                 </div>
 
                 <div
-                  className="d-flex flex-wrap align-items-center gap-3 small"
-                  style={{ color: "#b9d7d1" }}
+                  className="d-flex flex-wrap align-items-center"
+                  style={{
+                    color: "#b9d7d1",
+                    fontSize: "13px",
+                    columnGap: "18px",
+                    rowGap: "8px",
+                  }}
                 >
-                  <span>Trusted by 2,500+ professionals</span>
-                  <span>&bull;</span>
-                  <span>CPD-style certificates</span>
-                  <span>&bull;</span>
+                  <span className="d-inline-flex align-items-center gap-1">
+                    <CheckCircle2 size={14} style={{ color: "#a9fa60" }} />
+                    Trusted by 2,500+ professionals
+                  </span>
+                  <span className="d-inline-flex align-items-center gap-1">
+                    <Award size={14} style={{ color: "#a9fa60" }} />
+                    CPD-style certificates
+                  </span>
                   <a
                     href={buildThinkificUrl("/", "academy_hero_portal_link")}
                     target="_blank"
                     rel="noopener noreferrer"
-                    style={{ color: "#a9fa60", textDecoration: "underline" }}
+                    style={{
+                      color: "#a9fa60",
+                      textDecoration: "underline",
+                      textUnderlineOffset: "3px",
+                    }}
                   >
                     academy.axonovaconsulting.co.uk
                   </a>
@@ -196,19 +190,19 @@ export default function AcademyPageClient({ initialCourses = ACADEMY_COURSES }) 
               </div>
 
               <div className="col-lg-6">
-                <div className="position-relative pb-3">
+                <div className="position-relative pb-2 pb-md-3">
                   {/* Outer Studio Glass Bezel */}
                   <div
                     className="p-2 p-sm-3 rounded-4 position-relative"
                     style={{
                       background:
                         "linear-gradient(155deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.04) 100%)",
-                      border: "1px solid rgba(169, 250, 96, 0.3)",
-                      boxShadow: "0 32px 70px rgba(3, 18, 17, 0.48)",
+                      border: "1px solid rgba(169, 250, 96, 0.28)",
+                      boxShadow: "0 28px 65px rgba(3, 18, 17, 0.48)",
                       backdropFilter: "blur(12px)",
                     }}
                   >
-                    {/* Inner Dark Thinkific Portal Chrome */}
+                    {/* Inner Dark Learning Portal Chrome */}
                     <div
                       className="rounded-3 overflow-hidden"
                       style={{
@@ -225,8 +219,8 @@ export default function AcademyPageClient({ initialCourses = ACADEMY_COURSES }) 
                           borderBottom: "1px solid rgba(255,255,255,0.08)",
                         }}
                       >
-                        <div className="d-flex align-items-center gap-2">
-                          <div className="d-flex align-items-center gap-1" aria-hidden="true">
+                        <div className="d-flex align-items-center gap-2 min-w-0">
+                          <div className="d-flex align-items-center gap-1 flex-shrink-0" aria-hidden="true">
                             <span
                               style={{
                                 width: "8px",
@@ -253,7 +247,7 @@ export default function AcademyPageClient({ initialCourses = ACADEMY_COURSES }) 
                             />
                           </div>
                           <span
-                            className="px-2 py-1 rounded-pill"
+                            className="px-2 py-1 rounded-pill text-truncate"
                             style={{
                               backgroundColor: "rgba(255,255,255,0.07)",
                               color: "#cfe7e2",
@@ -266,20 +260,21 @@ export default function AcademyPageClient({ initialCourses = ACADEMY_COURSES }) 
                         </div>
 
                         <span
-                          className="px-2 py-1 rounded-pill fw-bold d-none d-sm-inline-flex align-items-center gap-1"
+                          className="px-2 py-1 rounded-pill fw-bold d-none d-sm-inline-flex align-items-center gap-1 flex-shrink-0"
                           style={{
                             backgroundColor: "rgba(169,250,96,0.16)",
                             color: "#a9fa60",
                             fontSize: "10.5px",
+                            whiteSpace: "nowrap",
                           }}
                         >
-                          THINKIFIC PORTAL
+                          ACADEMY PORTAL
                         </span>
                       </div>
 
                       {/* Course Player Split Stage */}
-                      <div className="p-3">
-                        <div className="row g-3 align-items-stretch">
+                      <div className="p-2 p-sm-3">
+                        <div className="row g-2 g-sm-3 align-items-stretch">
                           {/* Main Course Video Slide Canvas */}
                           <div className="col-sm-7">
                             <div
@@ -288,11 +283,10 @@ export default function AcademyPageClient({ initialCourses = ACADEMY_COURSES }) 
                                 background:
                                   "linear-gradient(145deg, #ffffff 0%, #ebf5f1 100%)",
                                 color: "#0b3937",
-                                minHeight: "225px",
+                                minHeight: "215px",
                                 boxShadow: "inset 0 0 0 1px rgba(11,57,55,0.08)",
                               }}
                             >
-                              {/* Subtle Geometric Chevron Watermark */}
                               <div
                                 aria-hidden="true"
                                 style={{
@@ -340,7 +334,7 @@ export default function AcademyPageClient({ initialCourses = ACADEMY_COURSES }) 
                                   className="fw-bold mb-2"
                                   style={{
                                     color: "#0b3937",
-                                    fontSize: "16.5px",
+                                    fontSize: "16px",
                                     lineHeight: 1.25,
                                   }}
                                 >
@@ -354,7 +348,6 @@ export default function AcademyPageClient({ initialCourses = ACADEMY_COURSES }) 
                                 </div>
                               </div>
 
-                              {/* 3-Step Visual Workflow Graphic */}
                               <div className="position-relative z-1 d-flex align-items-center gap-1 flex-wrap">
                                 {activePreviewModule.steps.map((step, sIdx) => (
                                   <React.Fragment key={step}>
@@ -519,13 +512,12 @@ export default function AcademyPageClient({ initialCourses = ACADEMY_COURSES }) 
 
                   {/* Verified AI Certificate Elevated Card */}
                   <div
-                    className="d-inline-flex align-items-center gap-3 px-3 py-2 rounded-4"
+                    className="d-inline-flex align-items-center gap-3 px-3 py-2 rounded-4 mx-2 mx-sm-3"
                     style={{
                       backgroundColor: "#ffffff",
                       color: "#0b3937",
                       position: "relative",
-                      marginTop: "-22px",
-                      marginLeft: "20px",
+                      marginTop: "-18px",
                       border: "1px solid #d5e4df",
                       boxShadow: "0 18px 40px rgba(4, 22, 20, 0.34)",
                     }}
@@ -533,12 +525,12 @@ export default function AcademyPageClient({ initialCourses = ACADEMY_COURSES }) 
                     <span
                       className="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
                       style={{
-                        width: "38px",
-                        height: "38px",
+                        width: "36px",
+                        height: "36px",
                         backgroundColor: "#e8fad4",
                       }}
                     >
-                      <Award size={20} style={{ color: "#5fa029" }} />
+                      <Award size={19} style={{ color: "#5fa029" }} />
                     </span>
                     <div>
                       <div className="fw-bold" style={{ fontSize: "13px", lineHeight: 1.2 }}>
@@ -565,20 +557,24 @@ export default function AcademyPageClient({ initialCourses = ACADEMY_COURSES }) 
             </div>
 
             {/* Stats Strip */}
-            <div className="row g-3 mt-5 pt-2">
+            <div className="row g-2 g-md-3 mt-4 mt-lg-5 pt-2">
               {ACADEMY_STATS.map((stat) => (
                 <div key={stat.label} className="col-6 col-md-3">
                   <div
-                    className="p-3 rounded-3 h-100"
+                    className="p-3 p-md-4 rounded-4 h-100"
                     style={{
                       backgroundColor: "rgba(255,255,255,0.06)",
                       border: "1px solid rgba(169,250,96,0.18)",
+                      backdropFilter: "blur(6px)",
                     }}
                   >
-                    <div className="h4 fw-bold mb-1" style={{ color: "#a9fa60" }}>
+                    <div
+                      className="fw-bold mb-1"
+                      style={{ color: "#a9fa60", fontSize: "clamp(1.2rem, 2vw, 1.55rem)" }}
+                    >
                       {stat.value}
                     </div>
-                    <div className="small" style={{ color: "#d4ebe6" }}>
+                    <div className="small" style={{ color: "#d4ebe6", lineHeight: 1.35 }}>
                       {stat.label}
                     </div>
                   </div>
@@ -589,48 +585,77 @@ export default function AcademyPageClient({ initialCourses = ACADEMY_COURSES }) 
         </section>
 
         {/* Course Catalog Section */}
-        <section id="academy-catalog" className="py-5" style={{ backgroundColor: "#f7faf9" }}>
-          <div className="container py-4">
-            <div className="text-center mb-4 pb-2">
+        <section
+          id="academy-catalog"
+          className="py-5"
+          style={{ backgroundColor: "#f6faf8", scrollMarginTop: "92px" }}
+        >
+          <div className="container py-2 py-md-4">
+            <div className="text-center mb-4">
               <span
-                className="text-uppercase fw-bold small"
-                style={{ color: "#4e706a", letterSpacing: "1.5px" }}
+                className="text-uppercase fw-bold"
+                style={{
+                  color: "#4e706a",
+                  letterSpacing: "1.5px",
+                  fontSize: "11.5px",
+                }}
               >
                 Accredited Courses, Webinars &amp; Memberships
               </span>
-              <h2 className="fw-bold mt-2 mb-0" style={{ color: "#0b3937" }}>
+              <h2
+                className="fw-bold mt-2 mb-2"
+                style={{
+                  color: "#0b3937",
+                  fontSize: "clamp(1.65rem, 3vw, 2.3rem)",
+                  letterSpacing: "-0.02em",
+                }}
+              >
                 Choose Your Learning Track
               </h2>
+              <p className="text-muted small mx-auto mb-0" style={{ maxWidth: "560px" }}>
+                Practical, UK-compliant AI training crafted for immediate application across HR, leadership, and operations.
+              </p>
             </div>
 
             {/* Filter Tabs */}
-            <div className="d-flex flex-wrap justify-content-center gap-2 gap-md-3 mb-5">
-              {ACADEMY_CATEGORIES.map((cat) => {
-                const isActive = activeCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setActiveCategory(cat.id)}
-                    className="btn rounded-pill px-4 py-2 fw-semibold"
-                    style={
-                      isActive
-                        ? {
-                            backgroundColor: "#0b3937",
-                            color: "#ffffff",
-                            border: "1px solid #0b3937",
-                          }
-                        : {
-                            backgroundColor: "#ffffff",
-                            color: "#0b3937",
-                            border: "1px solid #cfe0db",
-                          }
-                    }
-                  >
-                    {cat.label}
-                  </button>
-                );
-              })}
+            <div className="d-flex justify-content-center mb-4 mb-md-5">
+              <div
+                className="d-inline-flex flex-wrap justify-content-center gap-2 p-1 rounded-4"
+                style={{
+                  backgroundColor: "#e8efec",
+                  border: "1px solid #d5e3de",
+                }}
+              >
+                {ACADEMY_CATEGORIES.map((cat) => {
+                  const isActive = activeCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setActiveCategory(cat.id)}
+                      className="btn btn-sm rounded-pill fw-semibold border-0"
+                      style={{
+                        height: "36px",
+                        padding: "0 16px",
+                        fontSize: "13px",
+                        whiteSpace: "nowrap",
+                        ...(isActive
+                          ? {
+                              backgroundColor: "#0b3937",
+                              color: "#a9fa60",
+                              boxShadow: "0 4px 12px rgba(11, 57, 55, 0.16)",
+                            }
+                          : {
+                              backgroundColor: "transparent",
+                              color: "#2c4c46",
+                            }),
+                      }}
+                    >
+                      {cat.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Course Cards Grid */}
@@ -640,103 +665,170 @@ export default function AcademyPageClient({ initialCourses = ACADEMY_COURSES }) 
                 return (
                   <div key={course.id} className="col-lg-4 col-md-6">
                     <div
-                      className="card h-100 border-0 shadow-sm p-4 d-flex flex-column justify-content-between"
+                      className="card h-100 border-0 overflow-hidden d-flex flex-column justify-content-between"
                       style={{
                         borderRadius: "18px",
                         border: course.featured
-                          ? "2px solid #80bb4c"
-                          : "1px solid #dfe8e5",
+                          ? "1.5px solid #80c944"
+                          : "1px solid #dce7e3",
                         backgroundColor: "#ffffff",
+                        boxShadow: course.featured
+                          ? "0 16px 36px rgba(11, 57, 55, 0.09)"
+                          : "0 8px 24px rgba(11, 57, 55, 0.04)",
                       }}
                     >
-                      <div>
-                        <span
-                          className="badge rounded-pill px-3 py-2 mb-3"
-                          style={
-                            course.badgeTone === "accent"
-                              ? { backgroundColor: "#e6fbcf", color: "#0b3937", fontWeight: 700 }
-                              : { backgroundColor: "#eef3f2", color: "#3d5652", fontWeight: 600 }
-                          }
-                        >
-                          {course.badge}
-                        </span>
+                      {/* Subtle top accent rule on featured courses */}
+                      <div
+                        style={{
+                          height: "4px",
+                          background: course.featured
+                            ? "linear-gradient(90deg, #0b3937 0%, #8de83c 100%)"
+                            : "linear-gradient(90deg, #dce8e4 0%, #edf4f2 100%)",
+                        }}
+                      />
 
-                        <h4 className="fw-bold mb-2" style={{ color: "#0b3937", lineHeight: 1.25 }}>
-                          {course.title}
-                        </h4>
-                        <p className="text-muted small mb-3" style={{ lineHeight: 1.55 }}>
-                          {course.subtitle}
-                        </p>
-
-                        <div
-                          className="d-flex flex-wrap gap-3 small mb-3 pb-3 border-bottom"
-                          style={{ color: "#4e6a65" }}
-                        >
-                          <span className="d-inline-flex align-items-center gap-1">
-                            <Layers size={14} /> {course.modulesCount}{" "}
-                            {course.modulesCount === 1 ? "Session" : "Modules"}
-                          </span>
-                          <span className="d-inline-flex align-items-center gap-1">
-                            <Clock size={14} /> {course.duration}
-                          </span>
-                        </div>
-
-                        <ul className="list-unstyled d-flex flex-column gap-2 mb-4">
-                          {course.outcomes.map((outcome, idx) => (
-                            <li
-                              key={idx}
-                              className="d-flex align-items-start gap-2 small"
-                              style={{ color: "#2d4340" }}
+                      <div className="p-4 d-flex flex-column justify-content-between flex-grow-1">
+                        <div>
+                          <div className="d-flex align-items-start justify-content-between gap-2 mb-2">
+                            <h4
+                              className="fw-bold mb-0"
+                              style={{
+                                color: "#0b3937",
+                                fontSize: "19px",
+                                lineHeight: 1.28,
+                              }}
                             >
-                              <CheckCircle2
-                                size={15}
-                                style={{ color: "#68a832", flexShrink: 0, marginTop: "2px" }}
-                              />
-                              <span>{outcome}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
+                              {course.title}
+                            </h4>
+                            {course.featured && (
+                              <span
+                                className="flex-shrink-0 px-2 py-1 rounded-pill fw-bold"
+                                style={{
+                                  backgroundColor: "#0b3937",
+                                  color: "#a9fa60",
+                                  fontSize: "10px",
+                                  letterSpacing: "0.4px",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                Popular
+                              </span>
+                            )}
+                          </div>
 
-                      <div>
-                        <div className="d-flex align-items-baseline gap-1 mb-3">
-                          <span className="h3 fw-bold mb-0" style={{ color: "#0b3937" }}>
-                            &pound;{course.priceGbp}
-                          </span>
-                          {course.priceSuffix && (
-                            <span className="text-muted small">{course.priceSuffix}</span>
-                          )}
-                          <span className="ms-auto small text-muted">GBP on Thinkific</span>
+                          <p
+                            className="text-muted mb-3"
+                            style={{ fontSize: "13.5px", lineHeight: 1.55 }}
+                          >
+                            {course.subtitle}
+                          </p>
+
+                          {/* Clean Structured Course Meta Strip */}
+                          <div
+                            className="d-flex flex-wrap align-items-center gap-3 px-3 py-2 rounded-3 mb-3"
+                            style={{
+                              backgroundColor: "#f6faf8",
+                              border: "1px solid #e4eeea",
+                              color: "#3e5d57",
+                              fontSize: "12.5px",
+                            }}
+                          >
+                            <span className="d-inline-flex align-items-center gap-1 fw-semibold">
+                              <Layers size={13} style={{ color: "#0b3937" }} />{" "}
+                              {course.modulesCount}{" "}
+                              {course.modulesCount === 1 ? "Session" : "Modules"}
+                            </span>
+                            <span className="d-inline-flex align-items-center gap-1 fw-semibold">
+                              <Clock size={13} style={{ color: "#0b3937" }} />{" "}
+                              {course.duration}
+                            </span>
+                            {course.level && (
+                              <span className="d-inline-flex align-items-center gap-1 text-muted">
+                                <GraduationCap size={13} style={{ color: "#4e706a" }} />{" "}
+                                {course.level}
+                              </span>
+                            )}
+                          </div>
+
+                          <ul className="list-unstyled d-flex flex-column gap-2 mb-4">
+                            {course.outcomes.map((outcome, idx) => (
+                              <li
+                                key={idx}
+                                className="d-flex align-items-start gap-2"
+                                style={{ color: "#2d4340", fontSize: "13px", lineHeight: 1.48 }}
+                              >
+                                <CheckCircle2
+                                  size={15}
+                                  style={{ color: "#68a832", flexShrink: 0, marginTop: "2px" }}
+                                />
+                                <span>{outcome}</span>
+                              </li>
+                            ))}
+                          </ul>
                         </div>
 
-                        <a
-                          href={targetUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() =>
-                            trackThinkificOutbound({
-                              courseSlug: course.slug,
-                              courseTitle: course.title,
-                              priceGbp: course.priceGbp,
-                            })
-                          }
-                          className="btn w-100 fw-bold d-inline-flex align-items-center justify-content-center gap-2 py-2"
-                          style={
-                            course.featured
-                              ? {
-                                  backgroundColor: "#a9fa60",
+                        <div className="pt-3 border-top" style={{ borderColor: "#ebf2ef" }}>
+                          <div className="d-flex align-items-baseline justify-content-between gap-2 mb-3">
+                            <div className="d-flex align-items-baseline gap-1">
+                              <span
+                                className="fw-bold mb-0"
+                                style={{
                                   color: "#0b3937",
-                                  borderRadius: "10px",
-                                }
-                              : {
-                                  backgroundColor: "#0b3937",
-                                  color: "#ffffff",
-                                  borderRadius: "10px",
-                                }
-                          }
-                        >
-                          Enrol on Thinkific <ExternalLink size={15} />
-                        </a>
+                                  fontSize: "21px",
+                                  lineHeight: 1.1,
+                                  fontVariantNumeric: "tabular-nums",
+                                }}
+                              >
+                                &pound;{course.priceGbp}
+                              </span>
+                              {course.priceSuffix && (
+                                <span
+                                  className="text-muted fw-semibold"
+                                  style={{ fontSize: "12.5px" }}
+                                >
+                                  {course.priceSuffix}
+                                </span>
+                              )}
+                            </div>
+                            <span
+                              className="fw-semibold"
+                              style={{ fontSize: "11.5px", color: "#5d7a74" }}
+                            >
+                              GBP &bull; Instant Portal Access
+                            </span>
+                          </div>
+
+                          <a
+                            href={targetUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() =>
+                              trackThinkificOutbound({
+                                courseSlug: course.slug,
+                                courseTitle: course.title,
+                                priceGbp: course.priceGbp,
+                              })
+                            }
+                            className="btn w-100 fw-bold d-inline-flex align-items-center justify-content-center gap-2"
+                            style={{
+                              height: "44px",
+                              borderRadius: "10px",
+                              fontSize: "14px",
+                              whiteSpace: "nowrap",
+                              ...(course.featured
+                                ? {
+                                    backgroundColor: "#a9fa60",
+                                    color: "#0b3937",
+                                  }
+                                : {
+                                    backgroundColor: "#0b3937",
+                                    color: "#ffffff",
+                                  }),
+                            }}
+                          >
+                            Enrol Now <ExternalLink size={15} />
+                          </a>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -746,27 +838,50 @@ export default function AcademyPageClient({ initialCourses = ACADEMY_COURSES }) 
           </div>
         </section>
 
-        {/* Thinkific Ecosystem & Corporate B2B Band */}
+        {/* Learning Portal & Corporate B2B Band */}
         <section className="py-5 bg-white">
-          <div className="container py-3">
-            <div className="row g-4 align-items-center">
+          <div className="container py-2 py-md-4">
+            <div className="row g-4 g-lg-5 align-items-center">
               <div className="col-lg-7">
                 <div className="mb-3">
-                  <AcademyLogo variant="horizontal" dark={false} />
+                  <AcademyLogo variant="full" dark={false} height={60} />
                 </div>
-                <h3 className="fw-bold mb-3" style={{ color: "#0b3937" }}>
-                  Built on Thinkific for Seamless Learner Progress, Webinars &amp; Team Rollouts
+                <h3
+                  className="fw-bold mb-3"
+                  style={{
+                    color: "#0b3937",
+                    fontSize: "clamp(1.4rem, 2.4vw, 1.9rem)",
+                    lineHeight: 1.25,
+                  }}
+                >
+                  Built for Seamless Learner Progress, Live Webinars &amp; Team Rollouts
                 </h3>
-                <p className="text-muted mb-4" style={{ lineHeight: 1.65 }}>
-                  Every course card connects straight to your Thinkific Academy portal,
+                <p className="text-muted mb-4" style={{ lineHeight: 1.65, fontSize: "15.5px" }}>
+                  Every course connects directly to your Axonova AI Academy portal,
                   giving individual learners and corporate cohorts instant registration,
-                  GBP TCommerce checkout, live Zoom webinars, community discussions, and
+                  secure GBP checkout, live Zoom webinars, community discussions, and
                   verifiable completion certificates.
                 </p>
                 <div className="row g-3">
                   <div className="col-sm-6">
-                    <div className="p-3 rounded-3 border bg-light h-100">
-                      <Video size={18} style={{ color: "#0b3937" }} className="mb-2" />
+                    <div
+                      className="p-3 rounded-4 h-100"
+                      style={{
+                        backgroundColor: "#f6faf8",
+                        border: "1px solid #e1ece8",
+                      }}
+                    >
+                      <span
+                        className="d-inline-flex align-items-center justify-content-center rounded-3 mb-2"
+                        style={{
+                          width: "36px",
+                          height: "36px",
+                          backgroundColor: "#0b3937",
+                          color: "#a9fa60",
+                        }}
+                      >
+                        <Video size={17} />
+                      </span>
                       <h6 className="fw-bold mb-1" style={{ color: "#0b3937" }}>
                         Live Zoom Webinars &amp; Cohorts
                       </h6>
@@ -776,8 +891,24 @@ export default function AcademyPageClient({ initialCourses = ACADEMY_COURSES }) 
                     </div>
                   </div>
                   <div className="col-sm-6">
-                    <div className="p-3 rounded-3 border bg-light h-100">
-                      <ShieldCheck size={18} style={{ color: "#0b3937" }} className="mb-2" />
+                    <div
+                      className="p-3 rounded-4 h-100"
+                      style={{
+                        backgroundColor: "#f6faf8",
+                        border: "1px solid #e1ece8",
+                      }}
+                    >
+                      <span
+                        className="d-inline-flex align-items-center justify-content-center rounded-3 mb-2"
+                        style={{
+                          width: "36px",
+                          height: "36px",
+                          backgroundColor: "#0b3937",
+                          color: "#a9fa60",
+                        }}
+                      >
+                        <ShieldCheck size={17} />
+                      </span>
                       <h6 className="fw-bold mb-1" style={{ color: "#0b3937" }}>
                         B2B Group Enrolments
                       </h6>
@@ -792,7 +923,11 @@ export default function AcademyPageClient({ initialCourses = ACADEMY_COURSES }) 
               <div className="col-lg-5">
                 <div
                   className="p-4 p-md-5 rounded-4"
-                  style={{ backgroundColor: "#0b3937", color: "#ffffff" }}
+                  style={{
+                    background: "linear-gradient(145deg, #072826 0%, #0b3937 100%)",
+                    color: "#ffffff",
+                    boxShadow: "0 20px 48px rgba(11, 57, 55, 0.16)",
+                  }}
                 >
                   <span
                     className="badge rounded-pill px-3 py-1 mb-3"
@@ -803,24 +938,35 @@ export default function AcademyPageClient({ initialCourses = ACADEMY_COURSES }) 
                   <h4 className="fw-bold mb-3 text-white">
                     Upskilling 10 to 500+ Staff?
                   </h4>
-                  <p className="small mb-4" style={{ color: "#d4ebe6", lineHeight: 1.6 }}>
-                    Combine Thinkific self-paced Academy seats with bespoke live workshops
+                  <p className="small mb-4" style={{ color: "#d4ebe6", lineHeight: 1.65 }}>
+                    Combine self-paced Academy seats with bespoke live workshops
                     tailored to HR, Finance, Legal, and Operations.
                   </p>
                   <div className="d-flex flex-column gap-2">
                     <Link
                       href="/book?session=strategy"
-                      className="btn fw-bold rounded-pill py-2 d-inline-flex align-items-center justify-content-center gap-2"
-                      style={{ backgroundColor: "#a9fa60", color: "#0b3937" }}
+                      className="btn fw-bold rounded-pill d-inline-flex align-items-center justify-content-center gap-2"
+                      style={{
+                        backgroundColor: "#a9fa60",
+                        color: "#0b3937",
+                        height: "46px",
+                        fontSize: "14px",
+                        whiteSpace: "nowrap",
+                      }}
                     >
-                      Request Corporate Cohort Quote <ArrowRight size={16} />
+                      Request Cohort Quote <ArrowRight size={15} />
                     </Link>
                     <Link
                       href="/shop"
-                      className="btn fw-semibold rounded-pill py-2 text-white"
-                      style={{ border: "1px solid rgba(255,255,255,0.35)" }}
+                      className="btn fw-semibold rounded-pill d-inline-flex align-items-center justify-content-center text-white"
+                      style={{
+                        border: "1px solid rgba(255,255,255,0.35)",
+                        height: "44px",
+                        fontSize: "13.5px",
+                        whiteSpace: "nowrap",
+                      }}
                     >
-                      Or Browse Team Prompt Libraries &rarr;
+                      Browse Team Prompt Packs &rarr;
                     </Link>
                   </div>
                 </div>
@@ -828,6 +974,19 @@ export default function AcademyPageClient({ initialCourses = ACADEMY_COURSES }) 
             </div>
           </div>
         </section>
+
+        <style jsx>{`
+          .academy-hero {
+            padding-top: 96px;
+            padding-bottom: 56px;
+          }
+          @media (min-width: 992px) {
+            .academy-hero {
+              padding-top: 124px;
+              padding-bottom: 84px;
+            }
+          }
+        `}</style>
       </main>
       <FooterThree />
     </>
