@@ -1,6 +1,5 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Cal, { getCalApi } from "@calcom/embed-react";
 import HeaderThree from "@/layout/headers/header-3";
@@ -12,7 +11,6 @@ import {
 } from "@/data/booking-data";
 import { trackBookingConfirmed } from "@/lib/analytics";
 import {
-  Calendar,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -24,20 +22,51 @@ import {
 } from "lucide-react";
 import { toast } from "react-toastify";
 
-function getUpcomingWeekdays(baseDate, count = 21) {
-  const days = [];
-  const d = new Date(baseDate);
+function toIsoDateLocal(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function getFirstBookableDate() {
+  const d = new Date();
   d.setHours(12, 0, 0, 0);
-  // Move to tomorrow
-  d.setDate(d.getDate() + 1);
-  while (days.length < count) {
-    const day = d.getDay();
-    if (day !== 0 && day !== 6) {
-      days.push(new Date(d));
-    }
+  d.setDate(d.getDate() + 1); // Start from tomorrow
+  while (d.getDay() === 0 || d.getDay() === 6) {
     d.setDate(d.getDate() + 1);
   }
-  return days;
+  return d;
+}
+
+const WEEKDAY_HEADERS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+
+function buildMonthGrid(year, month, minBookableIso) {
+  const firstDay = new Date(year, month, 1, 12, 0, 0, 0);
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  // Monday-first leading offset (0 = Mon ... 6 = Sun)
+  const leadingBlanks = (firstDay.getDay() + 6) % 7;
+  const cells = [];
+
+  for (let i = 0; i < leadingBlanks; i++) {
+    cells.push(null);
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateObj = new Date(year, month, day, 12, 0, 0, 0);
+    const iso = toIsoDateLocal(dateObj);
+    const dow = dateObj.getDay();
+    const isWeekend = dow === 0 || dow === 6;
+    const isBeforeMin = iso < minBookableIso;
+    cells.push({
+      day,
+      iso,
+      isWeekend,
+      isBeforeMin,
+    });
+  }
+
+  return cells;
 }
 
 export default function BookClient({ initialBookedSlots = {} }) {
@@ -53,15 +82,19 @@ export default function BookClient({ initialBookedSlots = {} }) {
       ? initialSession
       : "strategy"
   );
-  const availableDays = useMemo(() => getUpcomingWeekdays(new Date(), 18), []);
-  const [pageOffset, setPageOffset] = useState(0);
-  const [selectedDateIso, setSelectedDateIso] = useState(() =>
-    availableDays[0].toISOString().slice(0, 10)
+  const firstBookableDate = useMemo(() => getFirstBookableDate(), []);
+  const minBookableIso = useMemo(
+    () => toIsoDateLocal(firstBookableDate),
+    [firstBookableDate]
   );
+  const [viewMonth, setViewMonth] = useState(() => ({
+    year: firstBookableDate.getFullYear(),
+    month: firstBookableDate.getMonth(),
+  }));
+  const [selectedDateIso, setSelectedDateIso] = useState(minBookableIso);
   const [bookedSlots, setBookedSlots] = useState(initialBookedSlots);
   const [selectedTime, setSelectedTime] = useState(() => {
-    const firstDate = availableDays[0].toISOString().slice(0, 10);
-    const locked = initialBookedSlots[firstDate] || [];
+    const locked = initialBookedSlots[minBookableIso] || [];
     if (!locked.includes("11:00")) return "11:00";
     return LONDON_TIME_SLOTS.find((s) => !locked.includes(s)) || "";
   });
@@ -130,7 +163,35 @@ export default function BookClient({ initialBookedSlots = {} }) {
     })();
   }, [useCalEmbed]);
 
-  const visibleDays = availableDays.slice(pageOffset, pageOffset + 6);
+  const calendarCells = useMemo(
+    () => buildMonthGrid(viewMonth.year, viewMonth.month, minBookableIso),
+    [viewMonth.year, viewMonth.month, minBookableIso]
+  );
+
+  const viewMonthLabel = useMemo(
+    () =>
+      new Date(viewMonth.year, viewMonth.month, 1, 12).toLocaleDateString(
+        "en-GB",
+        { month: "long", year: "numeric" }
+      ),
+    [viewMonth.year, viewMonth.month]
+  );
+
+  const minMonthIndex =
+    firstBookableDate.getFullYear() * 12 + firstBookableDate.getMonth();
+  const currentMonthIndex = viewMonth.year * 12 + viewMonth.month;
+  const maxMonthIndex = minMonthIndex + 6;
+  const canGoPrevMonth = currentMonthIndex > minMonthIndex;
+  const canGoNextMonth = currentMonthIndex < maxMonthIndex;
+
+  const shiftMonth = (delta) => {
+    const nextIdx = currentMonthIndex + delta;
+    if (nextIdx < minMonthIndex || nextIdx > maxMonthIndex) return;
+    setViewMonth({
+      year: Math.floor(nextIdx / 12),
+      month: nextIdx % 12,
+    });
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -198,32 +259,40 @@ export default function BookClient({ initialBookedSlots = {} }) {
   return (
     <>
       <HeaderThree />
-      <main style={{ paddingTop: "76px", backgroundColor: "#f7faf9", minHeight: "100vh" }}>
-        <div className="container py-3 py-lg-4">
-          {/* Split Booking Card matching 05-book-appointment-page.jpg */}
+      <main style={{ paddingTop: "72px", backgroundColor: "#f7faf9", minHeight: "100vh" }}>
+        <div className="container py-2 py-lg-3">
+          {/* Split Booking Card */}
           <div
             className="mx-auto rounded-4 overflow-hidden shadow-lg bg-white"
-            style={{ maxWidth: "1060px", border: "1px solid #d9e4e1" }}
+            style={{ maxWidth: "960px", border: "1px solid #d9e4e1" }}
           >
             <div className="row g-0">
               {/* Left Dark Teal Column */}
               <div
-                className="col-lg-5 py-4 px-4 px-md-5 d-flex flex-column justify-content-between"
+                className="col-lg-5 p-3 p-md-4 d-flex flex-column justify-content-between"
                 style={{ backgroundColor: "#0b3937", color: "#ffffff" }}
               >
                 <div>
                   <span
-                    className="badge rounded-pill px-3 py-2 mb-3"
-                    style={{ backgroundColor: "#a9fa60", color: "#0b3937", fontWeight: 700 }}
+                    className="badge rounded-pill px-3 py-1 mb-2"
+                    style={{
+                      backgroundColor: "#a9fa60",
+                      color: "#0b3937",
+                      fontWeight: 700,
+                      fontSize: "11px",
+                    }}
                   >
                     CONSULTATION &amp; COACHING
                   </span>
 
-                  <h1 className="h2 fw-bold text-white mb-4">
+                  <h1
+                    className="fw-bold text-white mb-3"
+                    style={{ fontSize: "clamp(1.35rem, 2.2vw, 1.65rem)", lineHeight: 1.2 }}
+                  >
                     Book Your AI Strategy or Coaching Session
                   </h1>
 
-                  <div className="d-flex flex-column gap-3 mb-4">
+                  <div className="d-flex flex-column gap-2 mb-3">
                     {BOOKING_SESSIONS.map((session) => {
                       const active = session.id === selectedSessionId;
                       return (
@@ -234,7 +303,7 @@ export default function BookClient({ initialBookedSlots = {} }) {
                             setSelectedSessionId(session.id);
                             setConfirmedBooking(null);
                           }}
-                          className="text-start p-3 rounded-3 position-relative"
+                          className="text-start py-2 px-3 rounded-3 position-relative"
                           style={{
                             backgroundColor: active
                               ? "rgba(255,255,255,0.08)"
@@ -248,18 +317,19 @@ export default function BookClient({ initialBookedSlots = {} }) {
                         >
                           <div className="d-flex justify-content-between align-items-start gap-2">
                             <div>
-                              <div className="fw-bold mb-1" style={{ fontSize: "15.5px" }}>
+                              <div className="fw-bold" style={{ fontSize: "14.5px", lineHeight: 1.3 }}>
                                 {session.title}
                               </div>
-                              <div style={{ fontSize: "12.5px", color: "#cfe5df" }}>
+                              <div style={{ fontSize: "12px", color: "#cfe5df" }}>
                                 {session.subtitle}
                               </div>
                             </div>
                             <CheckCircle2
-                              size={18}
+                              size={16}
                               style={{
                                 color: active ? "#a9fa60" : "rgba(255,255,255,0.28)",
                                 flexShrink: 0,
+                                marginTop: "2px",
                               }}
                             />
                           </div>
@@ -269,21 +339,24 @@ export default function BookClient({ initialBookedSlots = {} }) {
                   </div>
                 </div>
 
-                <div className="d-flex flex-column gap-2 pt-3 border-top" style={{ borderColor: "rgba(255,255,255,0.15)" }}>
-                  <div className="d-flex align-items-center gap-2 small" style={{ color: "#d5ece6" }}>
-                    <CheckCircle2 size={15} style={{ color: "#a9fa60" }} /> Tailored to your sector &amp; team size
+                <div
+                  className="d-flex flex-column gap-1 pt-2 border-top"
+                  style={{ borderColor: "rgba(255,255,255,0.15)" }}
+                >
+                  <div className="d-flex align-items-center gap-2" style={{ color: "#d5ece6", fontSize: "12.5px" }}>
+                    <CheckCircle2 size={14} style={{ color: "#a9fa60" }} /> Tailored to your sector &amp; team size
                   </div>
-                  <div className="d-flex align-items-center gap-2 small" style={{ color: "#d5ece6" }}>
-                    <Video size={15} style={{ color: "#a9fa60" }} /> Instant calendar invite &amp; Zoom link
+                  <div className="d-flex align-items-center gap-2" style={{ color: "#d5ece6", fontSize: "12.5px" }}>
+                    <Video size={14} style={{ color: "#a9fa60" }} /> Instant calendar invite &amp; Zoom link
                   </div>
-                  <div className="d-flex align-items-center gap-2 small" style={{ color: "#d5ece6" }}>
-                    <Globe size={15} style={{ color: "#a9fa60" }} /> Timezone: Europe/London (GMT/BST)
+                  <div className="d-flex align-items-center gap-2" style={{ color: "#d5ece6", fontSize: "12.5px" }}>
+                    <Globe size={14} style={{ color: "#a9fa60" }} /> Timezone: Europe/London (GMT/BST)
                   </div>
                 </div>
               </div>
 
               {/* Right Interactive Calendar / Cal.com Embed Column */}
-              <div className="col-lg-7 py-4 px-4 px-md-5 bg-white">
+              <div className="col-lg-7 p-3 p-md-4 bg-white">
                 {confirmedBooking ? (
                   <div className="py-4 text-center">
                     <div
@@ -352,87 +425,180 @@ export default function BookClient({ initialBookedSlots = {} }) {
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit}>
-                    <div className="d-flex justify-content-between align-items-center mb-3">
-                      <div>
-                        <div className="fw-bold h5 mb-0" style={{ color: "#0b3937" }}>
-                          Select Date &amp; Time
-                        </div>
-                        <div className="small text-muted">
-                          {selectedSession.title} ({selectedSession.durationMinutes} mins &bull;{" "}
-                          {selectedSession.priceGbp > 0 ? `£${selectedSession.priceGbp} GBP` : "Free"})
-                        </div>
+                    <div className="mb-2">
+                      <div className="fw-bold mb-0" style={{ color: "#0b3937", fontSize: "1.1rem" }}>
+                        Select Date &amp; Time
                       </div>
-                      <div className="d-flex gap-1">
-                        <button
-                          type="button"
-                          disabled={pageOffset === 0}
-                          onClick={() => setPageOffset(Math.max(0, pageOffset - 6))}
-                          aria-label="Previous dates"
-                          className="btn btn-sm btn-light border"
-                        >
-                          <ChevronLeft size={16} />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={pageOffset + 6 >= availableDays.length}
-                          onClick={() => setPageOffset(pageOffset + 6)}
-                          aria-label="Next dates"
-                          className="btn btn-sm btn-light border"
-                        >
-                          <ChevronRight size={16} />
-                        </button>
+                      <div className="small text-muted" style={{ fontSize: "12.5px" }}>
+                        {selectedSession.title} ({selectedSession.durationMinutes} mins &bull;{" "}
+                        {selectedSession.priceGbp > 0 ? `£${selectedSession.priceGbp} GBP` : "Free"})
                       </div>
                     </div>
 
-                    {/* Weekday Picker */}
-                    <div className="row g-2 mb-4">
-                      {visibleDays.map((d) => {
-                        const iso = d.toISOString().slice(0, 10);
-                        const active = selectedDateIso === iso;
-                        const dayLockedCount = (bookedSlots[iso] || []).length;
-                        const dayFull = dayLockedCount >= LONDON_TIME_SLOTS.length;
-                        return (
-                          <div key={iso} className="col-4 col-sm-2">
-                            <button
-                              type="button"
-                              onClick={() => setSelectedDateIso(iso)}
-                              className="btn w-100 py-2 px-1 text-center position-relative"
-                              style={
-                                active
-                                  ? {
-                                      backgroundColor: "#0b3937",
-                                      color: "#ffffff",
-                                      borderRadius: "10px",
-                                    }
-                                  : {
-                                      backgroundColor: dayFull ? "#f1f4f3" : "#f6faf8",
-                                      color: dayFull ? "#79908b" : "#0b3937",
-                                      border: "1px solid #d5e2de",
-                                      borderRadius: "10px",
-                                    }
-                              }
-                            >
-                              <div style={{ fontSize: "11px", opacity: 0.8 }}>
-                                {d.toLocaleDateString("en-GB", { weekday: "short" })}
-                              </div>
-                              <div className="fw-bold" style={{ fontSize: "15px" }}>
-                                {d.getDate()}
-                              </div>
-                              <div style={{ fontSize: "10px", opacity: 0.75 }}>
-                                {dayFull
-                                  ? "Full"
-                                  : d.toLocaleDateString("en-GB", { month: "short" })}
-                              </div>
-                            </button>
+                    {/* Minimalist Monthly Calendar Grid */}
+                    <div
+                      className="rounded-3 px-3 py-2 mb-3"
+                      style={{
+                        backgroundColor: "#ffffff",
+                        border: "1px solid #e3ece9",
+                      }}
+                    >
+                      <div className="d-flex align-items-center justify-content-between mb-2 px-1">
+                        <div
+                          className="fw-bold"
+                          style={{
+                            color: "#0b2537",
+                            fontSize: "15.5px",
+                            letterSpacing: "-0.01em",
+                          }}
+                        >
+                          {viewMonthLabel}
+                        </div>
+                        <div className="d-flex align-items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={!canGoPrevMonth}
+                            onClick={() => shiftMonth(-1)}
+                            aria-label="Previous month"
+                            className="btn btn-sm border-0 d-inline-flex align-items-center justify-content-center rounded-circle"
+                            style={{
+                              width: "28px",
+                              height: "28px",
+                              color: canGoPrevMonth ? "#35514b" : "#c7d3d0",
+                              backgroundColor: "transparent",
+                            }}
+                          >
+                            <ChevronLeft size={16} />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!canGoNextMonth}
+                            onClick={() => shiftMonth(1)}
+                            aria-label="Next month"
+                            className="btn btn-sm border-0 d-inline-flex align-items-center justify-content-center rounded-circle"
+                            style={{
+                              width: "28px",
+                              height: "28px",
+                              color: canGoNextMonth ? "#35514b" : "#c7d3d0",
+                              backgroundColor: "transparent",
+                            }}
+                          >
+                            <ChevronRight size={16} />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
+                          gap: "2px 0",
+                          textAlign: "center",
+                        }}
+                      >
+                        {WEEKDAY_HEADERS.map((label) => (
+                          <div
+                            key={label}
+                            style={{
+                              fontSize: "10.5px",
+                              fontWeight: 600,
+                              letterSpacing: "0.06em",
+                              color: "#5f706c",
+                              paddingBottom: "4px",
+                            }}
+                          >
+                            {label}
                           </div>
-                        );
-                      })}
+                        ))}
+
+                        {calendarCells.map((cell, idx) => {
+                          if (!cell) {
+                            return <div key={`blank-${idx}`} />;
+                          }
+
+                          const lockedCount = (bookedSlots[cell.iso] || []).length;
+                          const isDayFull = lockedCount >= LONDON_TIME_SLOTS.length;
+                          const isDisabled =
+                            cell.isWeekend || cell.isBeforeMin || isDayFull;
+                          const active = selectedDateIso === cell.iso && !isDisabled;
+
+                          let textColor = "#13292b";
+                          if (active) {
+                            textColor = "#ffffff";
+                          } else if (cell.isWeekend || isDayFull) {
+                            textColor = "#a3b1ae";
+                          } else if (cell.isBeforeMin) {
+                            textColor = "#89a896";
+                          }
+
+                          return (
+                            <div
+                              key={cell.iso}
+                              className="d-flex align-items-center justify-content-center"
+                            >
+                              <button
+                                type="button"
+                                disabled={isDisabled}
+                                aria-label={cell.iso}
+                                aria-pressed={active}
+                                title={
+                                  isDayFull
+                                    ? "All slots booked"
+                                    : cell.isWeekend
+                                    ? "Weekend unavailable"
+                                    : cell.isBeforeMin
+                                    ? "Unavailable date"
+                                    : cell.iso
+                                }
+                                onClick={() => setSelectedDateIso(cell.iso)}
+                                className="book-cal-day d-inline-flex flex-column align-items-center justify-content-center border-0 position-relative"
+                                style={{
+                                  width: "32px",
+                                  height: "32px",
+                                  borderRadius: "50%",
+                                  fontSize: "13px",
+                                  fontWeight: active ? 700 : 500,
+                                  ...(active ? { backgroundColor: "#0b3937" } : {}),
+                                  color: textColor,
+                                  cursor: isDisabled ? "default" : "pointer",
+                                  textDecoration: isDayFull ? "line-through" : "none",
+                                  transition: "background-color 0.15s ease",
+                                }}
+                              >
+                                <span>{cell.day}</span>
+                                {!active && !isDisabled && lockedCount > 0 && (
+                                  <span
+                                    aria-hidden="true"
+                                    style={{
+                                      width: "3.5px",
+                                      height: "3.5px",
+                                      borderRadius: "50%",
+                                      backgroundColor: "#63a329",
+                                      position: "absolute",
+                                      bottom: "3px",
+                                    }}
+                                  />
+                                )}
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
 
                     {/* Time Slots (Europe/London) */}
-                    <div className="mb-4">
-                      <label className="form-label fw-bold small mb-2" style={{ color: "#0b3937" }}>
-                        <Clock size={14} className="me-1" /> Select Time (GMT / BST &mdash; Europe/London)
+                    <div className="mb-3">
+                      <label
+                        className="form-label fw-bold mb-2 d-block"
+                        style={{ color: "#0b3937", fontSize: "12.5px" }}
+                      >
+                        <Clock size={13} className="me-1" /> Select Time &mdash;{" "}
+                        {new Date(`${selectedDateIso}T12:00:00`).toLocaleDateString("en-GB", {
+                          weekday: "short",
+                          day: "numeric",
+                          month: "short",
+                        })}{" "}
+                        (GMT / BST &mdash; Europe/London)
                       </label>
                       <div className="d-flex flex-wrap gap-2">
                         {LONDON_TIME_SLOTS.map((slot) => {
@@ -448,9 +614,10 @@ export default function BookClient({ initialBookedSlots = {} }) {
                               onClick={() => {
                                 if (!isLocked) setSelectedTime(slot);
                               }}
-                              className="btn btn-sm rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1"
-                              style={
-                                isLocked
+                              className="btn btn-sm rounded-pill px-3 py-1 fw-semibold d-inline-flex align-items-center gap-1"
+                              style={{
+                                fontSize: "13px",
+                                ...(isLocked
                                   ? {
                                       backgroundColor: "#f1f4f3",
                                       color: "#829893",
@@ -468,8 +635,8 @@ export default function BookClient({ initialBookedSlots = {} }) {
                                       backgroundColor: "#ffffff",
                                       color: "#0b3937",
                                       border: "1px solid #cfdcd8",
-                                    }
-                              }
+                                    }),
+                              }}
                             >
                               {isLocked && <Lock size={12} />}
                               <span
@@ -496,31 +663,37 @@ export default function BookClient({ initialBookedSlots = {} }) {
                     </div>
 
                     {/* Intake Fields */}
-                    <div className="row g-3 mb-4">
+                    <div className="row g-2 mb-3">
                       <div className="col-sm-6">
-                        <label className="form-label small fw-semibold mb-1">Full Name</label>
+                        <label className="form-label small fw-semibold mb-1" style={{ fontSize: "12px" }}>
+                          Full Name
+                        </label>
                         <input
                           type="text"
                           required
                           value={name}
                           onChange={(e) => setName(e.target.value)}
                           placeholder="Jane Doe"
-                          className="form-control"
+                          className="form-control form-control-sm"
+                          style={{ padding: "8px 11px", fontSize: "13.5px" }}
                         />
                       </div>
                       <div className="col-sm-6">
-                        <label className="form-label small fw-semibold mb-1">Work Email</label>
+                        <label className="form-label small fw-semibold mb-1" style={{ fontSize: "12px" }}>
+                          Work Email
+                        </label>
                         <input
                           type="email"
                           required
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="jane@company.co.uk"
-                          className="form-control"
+                          className="form-control form-control-sm"
+                          style={{ padding: "8px 11px", fontSize: "13.5px" }}
                         />
                       </div>
                       <div className="col-12">
-                        <label className="form-label small fw-semibold mb-1">
+                        <label className="form-label small fw-semibold mb-1" style={{ fontSize: "12px" }}>
                           Organisation &amp; Focus Topic
                         </label>
                         <input
@@ -528,7 +701,8 @@ export default function BookClient({ initialBookedSlots = {} }) {
                           value={organisationTopic}
                           onChange={(e) => setOrganisationTopic(e.target.value)}
                           placeholder="e.g., UK FinTech, AI governance & HR team training"
-                          className="form-control"
+                          className="form-control form-control-sm"
+                          style={{ padding: "8px 11px", fontSize: "13.5px" }}
                         />
                       </div>
                     </div>
@@ -536,12 +710,13 @@ export default function BookClient({ initialBookedSlots = {} }) {
                     <button
                       type="submit"
                       disabled={submitting || !selectedTime}
-                      className="btn w-100 fw-bold py-3 d-inline-flex align-items-center justify-content-center gap-2"
+                      className="btn w-100 fw-bold d-inline-flex align-items-center justify-content-center gap-2"
                       style={{
                         backgroundColor: "#a9fa60",
                         color: "#0b3937",
                         borderRadius: "10px",
-                        fontSize: "15.5px",
+                        height: "44px",
+                        fontSize: "14.5px",
                       }}
                     >
                       {submitting
@@ -549,23 +724,22 @@ export default function BookClient({ initialBookedSlots = {} }) {
                         : selectedSession.priceGbp > 0
                         ? `Confirm Appointment & Pay £${selectedSession.priceGbp} Securely`
                         : "Confirm Free Discovery Call"}
-                      <ArrowRight size={17} />
+                      <ArrowRight size={16} />
                     </button>
-
-                    <div className="d-flex justify-content-between align-items-center mt-3 small text-muted">
-                      <span>
-                        <Calendar size={13} className="me-1" /> Instant Zoom link &amp; calendar invite
-                      </span>
-                      <Link href="/new-service" className="text-decoration-underline" style={{ color: "#0b3937" }}>
-                        Custom multi-module RFP form &rarr;
-                      </Link>
-                    </div>
                   </form>
                 )}
               </div>
             </div>
           </div>
         </div>
+      <style jsx>{`
+        .book-cal-day {
+          background-color: transparent;
+        }
+        .book-cal-day:not(:disabled):hover {
+          background-color: #eaf3f0;
+        }
+      `}</style>
       </main>
       <FooterThree />
     </>
