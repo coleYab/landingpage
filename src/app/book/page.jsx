@@ -1,5 +1,8 @@
 import React, { Suspense } from "react";
 import BookClient from "@/components/book/BookClient";
+import { getBookedSlotsMap } from "@/lib/persistence";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Book a Consultation or 1:1 AI Coaching | Axonova Consulting",
@@ -19,10 +22,12 @@ export const metadata = {
   },
 };
 
-export default function BookPage() {
+export default async function BookPage() {
+  const bookedSlots = await getBookedSlotsMap();
+
   return (
     <Suspense fallback={<div className="p-5 text-center">Loading booking calendar...</div>}>
-      <BookClient />
+      <BookClient initialBookedSlots={bookedSlots} />
     </Suspense>
   );
 }

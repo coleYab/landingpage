@@ -44,6 +44,7 @@ export async function POST(request) {
       if (session.metadata?.kind === "booking") {
         const updatedBooking = await updateBookingByStripeSession(session.id, {
           status: "confirmed",
+          paymentStatus: "paid",
           confirmationEmailSentAt: new Date(),
         });
         if (updatedBooking) {

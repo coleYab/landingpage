@@ -11,6 +11,7 @@ const bookingSchema = new mongoose.Schema(
     sessionTitle: { type: String, required: true },
     durationMinutes: { type: Number, required: true },
     pricePence: { type: Number, required: true },
+    priceGbp: { type: Number, default: 0 },
     currency: { type: String, default: "gbp" },
     scheduledDate: { type: String, required: true },
     scheduledTimeLondon: { type: String, required: true },
@@ -25,6 +26,11 @@ const bookingSchema = new mongoose.Schema(
       enum: ["pending_payment", "confirmed", "cancelled"],
       default: "pending_payment",
     },
+    paymentStatus: {
+      type: String,
+      enum: ["free_confirmed", "pending", "paid", "failed", "refunded"],
+      default: "pending",
+    },
     stripeSessionId: { type: String, default: null },
     meetingProvider: { type: String, default: "Zoom" },
     calComBookingUid: { type: String, default: null },
@@ -32,6 +38,20 @@ const bookingSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+bookingSchema.index(
+  { scheduledDate: 1, scheduledTimeLondon: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { status: "confirmed" },
+  }
+);
+bookingSchema.index({
+  scheduledDate: 1,
+  scheduledTimeLondon: 1,
+  status: 1,
+  createdAt: 1,
+});
 
 export const Booking =
   mongoose.models.Booking || mongoose.model("Booking", bookingSchema);

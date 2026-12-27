@@ -1,9 +1,29 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { getBookingSessionById } from "@/data/booking-data";
-import { saveBookingRecord } from "@/lib/persistence";
+import { getBookedSlotsMap, saveBookingRecord } from "@/lib/persistence";
 import { sendBookingConfirmationEmail } from "@/lib/email";
 import { getSiteUrl, getStripeClient, isStripeConfigured } from "@/lib/stripe";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const fromDate = searchParams.get("from") || undefined;
+    const bookedSlots = await getBookedSlotsMap({ fromDate });
+    return NextResponse.json(
+      { success: true, bookedSlots },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch (err) {
+    console.error("Booking availability error:", err);
+    return NextResponse.json(
+      { success: false, error: "Unable to load slot availability." },
+      { status: 500 }
+    );
+  }
+}
 
 export async function POST(request) {
   try {
@@ -28,6 +48,19 @@ export async function POST(request) {
       );
     }
 
+    const bookedSlots = await getBookedSlotsMap();
+    if ((bookedSlots[scheduledDate] || []).includes(scheduledTimeLondon)) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: "SLOT_ALREADY_BOOKED",
+          error:
+            "This time slot has already been booked. Please select another available time.",
+        },
+        { status: 409 }
+      );
+    }
+
     const session = getBookingSessionById(sessionType);
     const bookingRef = `BK-${new Date().getFullYear()}-${crypto.randomInt(
       100000,
@@ -43,6 +76,7 @@ export async function POST(request) {
         sessionTitle: session.title,
         durationMinutes: session.durationMinutes,
         pricePence: 0,
+        priceGbp: 0,
         currency: "gbp",
         scheduledDate,
         scheduledTimeLondon,
@@ -53,6 +87,7 @@ export async function POST(request) {
         assessmentScore:
           typeof assessmentScore === "number" ? assessmentScore : null,
         status: "confirmed",
+        paymentStatus: "free_confirmed",
         confirmationEmailSentAt: new Date(),
       });
 
@@ -81,6 +116,7 @@ export async function POST(request) {
           sessionTitle: session.title,
           durationMinutes: session.durationMinutes,
           pricePence: session.pricePence,
+          priceGbp: session.priceGbp,
           currency: "gbp",
           scheduledDate,
           scheduledTimeLondon,
@@ -91,6 +127,7 @@ export async function POST(request) {
           assessmentScore:
             typeof assessmentScore === "number" ? assessmentScore : null,
           status: "confirmed",
+          paymentStatus: "paid",
           stripeSessionId: testSessionId,
           confirmationEmailSentAt: new Date(),
         });
@@ -146,6 +183,7 @@ export async function POST(request) {
       sessionTitle: session.title,
       durationMinutes: session.durationMinutes,
       pricePence: session.pricePence,
+      priceGbp: session.priceGbp,
       currency: "gbp",
       scheduledDate,
       scheduledTimeLondon,
@@ -156,6 +194,7 @@ export async function POST(request) {
       assessmentScore:
         typeof assessmentScore === "number" ? assessmentScore : null,
       status: "pending_payment",
+      paymentStatus: "pending",
       stripeSessionId: stripeSession.id,
     });
 
@@ -165,9 +204,14 @@ export async function POST(request) {
     });
   } catch (err) {
     console.error("Booking API error:", err);
+    const status = err?.statusCode === 409 || err?.code === "SLOT_ALREADY_BOOKED" ? 409 : 500;
     return NextResponse.json(
-      { success: false, error: err.message || "Booking failed." },
-      { status: 500 }
+      {
+        success: false,
+        code: err?.code,
+        error: err.message || "Booking failed.",
+      },
+      { status }
     );
   }
 }

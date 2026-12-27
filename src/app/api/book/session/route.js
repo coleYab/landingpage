@@ -31,6 +31,7 @@ export async function GET(request) {
       if (stripeSession.payment_status === "paid") {
         booking = await updateBookingByStripeSession(sessionId, {
           status: "confirmed",
+          paymentStatus: "paid",
           confirmationEmailSentAt: new Date(),
         });
         try {

@@ -31,7 +31,9 @@ export async function dbConnect() {
     cached.promise = mongoose
       .connect(uri, {
         bufferCommands: false,
-        serverSelectionTimeoutMS: 5000,
+        serverSelectionTimeoutMS: 10000,
+        socketTimeoutMS: 45000,
+        maxPoolSize: 10,
       })
       .then((mongooseInstance) => mongooseInstance);
   }

@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Cal, { getCalApi } from "@calcom/embed-react";
@@ -18,6 +18,7 @@ import {
   ChevronRight,
   Clock,
   Globe,
+  Lock,
   Video,
   ArrowRight,
 } from "lucide-react";
@@ -39,7 +40,7 @@ function getUpcomingWeekdays(baseDate, count = 21) {
   return days;
 }
 
-export default function BookClient() {
+export default function BookClient({ initialBookedSlots = {} }) {
   const searchParams = useSearchParams();
   const initialSession = searchParams.get("session") || "strategy";
   const initialName = searchParams.get("name") || "";
@@ -57,7 +58,13 @@ export default function BookClient() {
   const [selectedDateIso, setSelectedDateIso] = useState(() =>
     availableDays[0].toISOString().slice(0, 10)
   );
-  const [selectedTime, setSelectedTime] = useState("11:00");
+  const [bookedSlots, setBookedSlots] = useState(initialBookedSlots);
+  const [selectedTime, setSelectedTime] = useState(() => {
+    const firstDate = availableDays[0].toISOString().slice(0, 10);
+    const locked = initialBookedSlots[firstDate] || [];
+    if (!locked.includes("11:00")) return "11:00";
+    return LONDON_TIME_SLOTS.find((s) => !locked.includes(s)) || "";
+  });
   const [name, setName] = useState(initialName);
   const [email, setEmail] = useState(initialEmail);
   const [organisationTopic, setOrganisationTopic] = useState(
@@ -71,6 +78,39 @@ export default function BookClient() {
   const selectedSession = getBookingSessionById(selectedSessionId);
   const hasCalComEmbed = Boolean(selectedSession.calComPath);
   const [useCalEmbed, setUseCalEmbed] = useState(hasCalComEmbed);
+
+  const refreshAvailability = useCallback(async () => {
+    try {
+      const res = await fetch("/api/book", { cache: "no-store" });
+      const data = await res.json();
+      if (data?.success && data.bookedSlots) {
+        setBookedSlots(data.bookedSlots);
+      }
+    } catch {
+      // Keep last known availability map
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshAvailability();
+  }, [refreshAvailability]);
+
+  const lockedTimesForSelectedDate = useMemo(
+    () => bookedSlots[selectedDateIso] || [],
+    [bookedSlots, selectedDateIso]
+  );
+
+  // If the currently selected time becomes locked (or switching to a day where it's booked), move to the next open slot
+  useEffect(() => {
+    if (!selectedTime || lockedTimesForSelectedDate.includes(selectedTime)) {
+      const nextOpen =
+        LONDON_TIME_SLOTS.find((s) => !lockedTimesForSelectedDate.includes(s)) ||
+        "";
+      if (nextOpen !== selectedTime) {
+        setSelectedTime(nextOpen);
+      }
+    }
+  }, [lockedTimesForSelectedDate, selectedTime]);
 
   useEffect(() => {
     setUseCalEmbed(Boolean(selectedSession.calComPath));
@@ -94,6 +134,10 @@ export default function BookClient() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!selectedTime || lockedTimesForSelectedDate.includes(selectedTime)) {
+      toast.error("Please select an available time slot.");
+      return;
+    }
     if (!name.trim() || !email.trim()) {
       toast.error("Please enter your full name and work email.");
       return;
@@ -116,6 +160,9 @@ export default function BookClient() {
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
+        if (res.status === 409) {
+          await refreshAvailability();
+        }
         toast.error(data.error || "Unable to confirm appointment.");
         setSubmitting(false);
         return;
@@ -125,6 +172,14 @@ export default function BookClient() {
         window.location.href = data.checkoutUrl;
         return;
       }
+
+      // Immediately lock the booked slot locally & refresh from server
+      setBookedSlots((prev) => {
+        const current = prev[selectedDateIso] || [];
+        if (current.includes(selectedTime)) return prev;
+        return { ...prev, [selectedDateIso]: [...current, selectedTime] };
+      });
+      await refreshAvailability();
 
       trackBookingConfirmed({
         sessionId: selectedSession.id,
@@ -265,7 +320,10 @@ export default function BookClient() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => setConfirmedBooking(null)}
+                      onClick={() => {
+                        setConfirmedBooking(null);
+                        refreshAvailability();
+                      }}
                       className="btn btn-outline-secondary rounded-pill px-4"
                     >
                       Book Another Session
@@ -331,12 +389,14 @@ export default function BookClient() {
                       {visibleDays.map((d) => {
                         const iso = d.toISOString().slice(0, 10);
                         const active = selectedDateIso === iso;
+                        const dayLockedCount = (bookedSlots[iso] || []).length;
+                        const dayFull = dayLockedCount >= LONDON_TIME_SLOTS.length;
                         return (
                           <div key={iso} className="col-4 col-sm-2">
                             <button
                               type="button"
                               onClick={() => setSelectedDateIso(iso)}
-                              className="btn w-100 py-2 px-1 text-center"
+                              className="btn w-100 py-2 px-1 text-center position-relative"
                               style={
                                 active
                                   ? {
@@ -345,8 +405,8 @@ export default function BookClient() {
                                       borderRadius: "10px",
                                     }
                                   : {
-                                      backgroundColor: "#f6faf8",
-                                      color: "#0b3937",
+                                      backgroundColor: dayFull ? "#f1f4f3" : "#f6faf8",
+                                      color: dayFull ? "#79908b" : "#0b3937",
                                       border: "1px solid #d5e2de",
                                       borderRadius: "10px",
                                     }
@@ -359,7 +419,9 @@ export default function BookClient() {
                                 {d.getDate()}
                               </div>
                               <div style={{ fontSize: "10px", opacity: 0.75 }}>
-                                {d.toLocaleDateString("en-GB", { month: "short" })}
+                                {dayFull
+                                  ? "Full"
+                                  : d.toLocaleDateString("en-GB", { month: "short" })}
                               </div>
                             </button>
                           </div>
@@ -374,15 +436,29 @@ export default function BookClient() {
                       </label>
                       <div className="d-flex flex-wrap gap-2">
                         {LONDON_TIME_SLOTS.map((slot) => {
-                          const active = selectedTime === slot;
+                          const isLocked = lockedTimesForSelectedDate.includes(slot);
+                          const active = !isLocked && selectedTime === slot;
                           return (
                             <button
                               key={slot}
                               type="button"
-                              onClick={() => setSelectedTime(slot)}
-                              className="btn btn-sm rounded-pill px-3 py-2 fw-semibold"
+                              disabled={isLocked}
+                              aria-disabled={isLocked}
+                              title={isLocked ? `${slot} is already booked` : `Select ${slot}`}
+                              onClick={() => {
+                                if (!isLocked) setSelectedTime(slot);
+                              }}
+                              className="btn btn-sm rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1"
                               style={
-                                active
+                                isLocked
+                                  ? {
+                                      backgroundColor: "#f1f4f3",
+                                      color: "#829893",
+                                      border: "1px dashed #cfdcd8",
+                                      cursor: "not-allowed",
+                                      opacity: 0.85,
+                                    }
+                                  : active
                                   ? {
                                       backgroundColor: "#0b3937",
                                       color: "#a9fa60",
@@ -395,11 +471,28 @@ export default function BookClient() {
                                     }
                               }
                             >
-                              {slot}
+                              {isLocked && <Lock size={12} />}
+                              <span
+                                style={
+                                  isLocked ? { textDecoration: "line-through" } : undefined
+                                }
+                              >
+                                {slot}
+                              </span>
+                              {isLocked && (
+                                <span style={{ fontSize: "10.5px", fontWeight: 700 }}>
+                                  Booked
+                                </span>
+                              )}
                             </button>
                           );
                         })}
                       </div>
+                      {lockedTimesForSelectedDate.length >= LONDON_TIME_SLOTS.length && (
+                        <div className="small text-danger mt-2 fw-semibold">
+                          All time slots are booked on {selectedDateIso}. Please select another date.
+                        </div>
+                      )}
                     </div>
 
                     {/* Intake Fields */}
@@ -442,7 +535,7 @@ export default function BookClient() {
 
                     <button
                       type="submit"
-                      disabled={submitting}
+                      disabled={submitting || !selectedTime}
                       className="btn w-100 fw-bold py-3 d-inline-flex align-items-center justify-content-center gap-2"
                       style={{
                         backgroundColor: "#a9fa60",

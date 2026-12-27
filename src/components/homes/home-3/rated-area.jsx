@@ -155,20 +155,23 @@ const RatedArea = () => {
                               onSubmit={async (e) => {
                                 e.preventDefault();
                                 const formData = new FormData(e.target);
+                                const data = {
+                                  ...Object.fromEntries(formData.entries()),
+                                  service: item?.title || "Quick Inquiry",
+                                  source: "homepage-quick-inquiry",
+                                };
 
-                                const response = await fetch(
-                                  "https://formspree.io/f/xjkdkord",
-                                  {
-                                    method: "POST",
-                                    body: formData,
-                                    headers: { Accept: "application/json" },
-                                  }
-                                );
+                                const response = await fetch("/api/contact", {
+                                  method: "POST",
+                                  headers: { "Content-Type": "application/json" },
+                                  body: JSON.stringify(data),
+                                });
 
                                 if (response.ok) {
                                   toast.success(
                                     "Your request has been sent successfully"
                                   );
+                                  e.target.reset();
                                 } else {
                                   toast.error("Something went wrong");
                                 }

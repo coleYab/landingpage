@@ -10,6 +10,7 @@ import { Subscriber } from "./models/Subscriber";
 import { Product } from "./models/Product";
 import { Course } from "./models/Course";
 import { CatalogMeta } from "./models/CatalogMeta";
+import { Contact } from "./models/Contact";
 import { SHOP_PRODUCTS } from "@/data/shop-data";
 import { ACADEMY_COURSES } from "@/data/academy-data";
 
@@ -119,12 +120,61 @@ function makeLocalId(prefix) {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
+// --- CONTACTS ---
+export async function saveContactRecord(payload) {
+  if (isDbConfigured()) {
+    await dbConnect();
+    const doc = await Contact.create(payload);
+    return { id: doc._id.toString(), storage: "mongodb", record: serializeValue(doc.toObject()) };
+  }
+
+  const records = await readLocalCollection("contacts");
+  const record = {
+    _id: makeLocalId("cnt"),
+    ...payload,
+    createdAt: new Date().toISOString(),
+  };
+  records.push(record);
+  await writeLocalCollection("contacts", records);
+  return { id: record._id, storage: "local", record };
+}
+
+export async function updateContactNotificationStatus(id, sent) {
+  if (!id) return;
+  if (isDbConfigured()) {
+    await dbConnect();
+    if (mongoose.Types.ObjectId.isValid(id)) {
+      await Contact.updateOne({ _id: id }, { $set: { emailNotificationSent: Boolean(sent) } });
+    }
+    return;
+  }
+  const records = await readLocalCollection("contacts");
+  const idx = records.findIndex((c) => c._id === id);
+  if (idx !== -1) {
+    records[idx].emailNotificationSent = Boolean(sent);
+    await writeLocalCollection("contacts", records);
+  }
+}
+
+export async function getAllContacts() {
+  if (isDbConfigured()) {
+    await dbConnect();
+    const docs = await Contact.find({}).sort({ createdAt: -1 }).lean();
+    return docs.map(serializeValue);
+  }
+  const records = await readLocalCollection("contacts");
+  return records
+    .slice()
+    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+    .map(serializeValue);
+}
+
 // --- ASSESSMENTS ---
 export async function saveAssessmentRecord(payload) {
   if (isDbConfigured()) {
     await dbConnect();
     const doc = await Assessment.create(payload);
-    return { id: doc._id.toString(), storage: "mongodb", record: doc.toObject() };
+    return { id: doc._id.toString(), storage: "mongodb", record: serializeValue(doc.toObject()) };
   }
 
   const records = await readLocalCollection("assessments");
@@ -142,19 +192,23 @@ export async function saveAssessmentRecord(payload) {
 export async function findOrderBySessionId(stripeSessionId) {
   if (isDbConfigured()) {
     await dbConnect();
-    return Order.findOne({ stripeSessionId }).lean();
+    const doc = await Order.findOne({ stripeSessionId }).lean();
+    return doc ? serializeValue(doc) : null;
   }
   const orders = await readLocalCollection("orders");
-  return orders.find((o) => o.stripeSessionId === stripeSessionId) || null;
+  const found = orders.find((o) => o.stripeSessionId === stripeSessionId) || null;
+  return found ? serializeValue(found) : null;
 }
 
 export async function findOrderByDownloadToken(downloadToken) {
   if (isDbConfigured()) {
     await dbConnect();
-    return Order.findOne({ downloadToken }).lean();
+    const doc = await Order.findOne({ downloadToken }).lean();
+    return doc ? serializeValue(doc) : null;
   }
   const orders = await readLocalCollection("orders");
-  return orders.find((o) => o.downloadToken === downloadToken) || null;
+  const found = orders.find((o) => o.downloadToken === downloadToken) || null;
+  return found ? serializeValue(found) : null;
 }
 
 export async function createOrGetOrderIdempotent(orderPayload) {
@@ -164,10 +218,10 @@ export async function createOrGetOrderIdempotent(orderPayload) {
       stripeSessionId: orderPayload.stripeSessionId,
     }).lean();
     if (existing) {
-      return { order: existing, created: false };
+      return { order: serializeValue(existing), created: false };
     }
     const created = await Order.create(orderPayload);
-    return { order: created.toObject(), created: true };
+    return { order: serializeValue(created.toObject()), created: true };
   }
 
   const orders = await readLocalCollection("orders");
@@ -199,7 +253,7 @@ export async function incrementOrderDownloadCount(downloadToken) {
       { $inc: { downloadCount: 1 } },
       { new: true }
     ).lean();
-    return updated;
+    return updated ? serializeValue(updated) : null;
   }
 
   const orders = await readLocalCollection("orders");
@@ -214,55 +268,194 @@ export async function incrementOrderDownloadCount(downloadToken) {
   return order;
 }
 
+function normalizeBookingRecord(b) {
+  if (!b) return null;
+  const serialized = serializeValue(b);
+  const pricePence = Number(serialized.pricePence) || 0;
+  const priceGbp =
+    typeof serialized.priceGbp === "number"
+      ? serialized.priceGbp
+      : Number((pricePence / 100).toFixed(2));
+  const paymentStatus =
+    serialized.paymentStatus ||
+    (pricePence > 0
+      ? serialized.status === "confirmed"
+        ? "paid"
+        : serialized.status === "cancelled"
+        ? "refunded"
+        : "pending"
+      : "free_confirmed");
+  return {
+    ...serialized,
+    pricePence,
+    priceGbp,
+    paymentStatus,
+  };
+}
+
+const PENDING_BOOKING_HOLD_MS = 15 * 60 * 1000;
+
+function makeSlotConflictError() {
+  const err = new Error(
+    "This time slot has already been booked. Please select another available time."
+  );
+  err.code = "SLOT_ALREADY_BOOKED";
+  err.statusCode = 409;
+  return err;
+}
+
+function isBookingSlotActive(b, lockCutoff) {
+  if (!b) return false;
+  if (b.status === "confirmed") return true;
+  if (b.status === "pending_payment") {
+    const createdAt = b.createdAt ? new Date(b.createdAt) : null;
+    return Boolean(createdAt && createdAt > lockCutoff);
+  }
+  return false;
+}
+
 // --- BOOKINGS ---
-export async function saveBookingRecord(payload) {
+export async function getBookedSlotsMap({ fromDate } = {}) {
+  const lockCutoff = new Date(Date.now() - PENDING_BOOKING_HOLD_MS);
+  const map = {};
+
+  const addSlot = (dateStr, timeStr) => {
+    if (!dateStr || !timeStr) return;
+    if (!map[dateStr]) map[dateStr] = [];
+    if (!map[dateStr].includes(timeStr)) {
+      map[dateStr].push(timeStr);
+    }
+  };
+
   if (isDbConfigured()) {
     await dbConnect();
-    const doc = await Booking.create(payload);
-    return doc.toObject();
+    const dateFilter = fromDate ? { scheduledDate: { $gte: fromDate } } : {};
+    const active = await Booking.find({
+      ...dateFilter,
+      $or: [
+        { status: "confirmed" },
+        { status: "pending_payment", createdAt: { $gt: lockCutoff } },
+      ],
+    })
+      .select("scheduledDate scheduledTimeLondon")
+      .lean();
+
+    for (const row of active) {
+      addSlot(row.scheduledDate, row.scheduledTimeLondon);
+    }
+    return map;
   }
+
   const bookings = await readLocalCollection("bookings");
+  for (const row of bookings) {
+    if (fromDate && row.scheduledDate < fromDate) continue;
+    if (isBookingSlotActive(row, lockCutoff)) {
+      addSlot(row.scheduledDate, row.scheduledTimeLondon);
+    }
+  }
+  return map;
+}
+
+export async function saveBookingRecord(payload) {
+  const pricePence = Number(payload?.pricePence) || 0;
+  const enriched = {
+    ...payload,
+    pricePence,
+    priceGbp:
+      typeof payload?.priceGbp === "number"
+        ? payload.priceGbp
+        : Number((pricePence / 100).toFixed(2)),
+    paymentStatus:
+      payload?.paymentStatus ||
+      (pricePence > 0
+        ? payload?.status === "confirmed"
+          ? "paid"
+          : "pending"
+        : "free_confirmed"),
+  };
+
+  const lockCutoff = new Date(Date.now() - PENDING_BOOKING_HOLD_MS);
+
+  if (isDbConfigured()) {
+    await dbConnect();
+    const existingLock = await Booking.findOne({
+      scheduledDate: enriched.scheduledDate,
+      scheduledTimeLondon: enriched.scheduledTimeLondon,
+      $or: [
+        { status: "confirmed" },
+        { status: "pending_payment", createdAt: { $gt: lockCutoff } },
+      ],
+    }).lean();
+
+    if (existingLock) {
+      throw makeSlotConflictError();
+    }
+
+    try {
+      const doc = await Booking.create(enriched);
+      return normalizeBookingRecord(doc.toObject());
+    } catch (err) {
+      if (err?.code === 11000 && /scheduledDate|scheduledTimeLondon/.test(err.message || "")) {
+        throw makeSlotConflictError();
+      }
+      throw err;
+    }
+  }
+
+  const bookings = await readLocalCollection("bookings");
+  const conflict = bookings.some(
+    (b) =>
+      b.scheduledDate === enriched.scheduledDate &&
+      b.scheduledTimeLondon === enriched.scheduledTimeLondon &&
+      isBookingSlotActive(b, lockCutoff)
+  );
+  if (conflict) {
+    throw makeSlotConflictError();
+  }
+
   const record = {
     _id: makeLocalId("book"),
-    ...payload,
+    ...enriched,
     createdAt: new Date().toISOString(),
   };
   bookings.push(record);
   await writeLocalCollection("bookings", bookings);
-  return record;
+  return normalizeBookingRecord(record);
 }
 
 export async function updateBookingByStripeSession(stripeSessionId, patch) {
   if (isDbConfigured()) {
     await dbConnect();
-    return Booking.findOneAndUpdate(
+    const updated = await Booking.findOneAndUpdate(
       { stripeSessionId },
       { $set: patch },
       { new: true }
     ).lean();
+    return updated ? normalizeBookingRecord(updated) : null;
   }
   const bookings = await readLocalCollection("bookings");
   const idx = bookings.findIndex((b) => b.stripeSessionId === stripeSessionId);
   if (idx === -1) return null;
   bookings[idx] = { ...bookings[idx], ...patch };
   await writeLocalCollection("bookings", bookings);
-  return bookings[idx];
+  return normalizeBookingRecord(bookings[idx]);
 }
 
 export async function findBookingByRefOrSession({ bookingRef, stripeSessionId }) {
   if (isDbConfigured()) {
     await dbConnect();
     const query = stripeSessionId ? { stripeSessionId } : { bookingRef };
-    return Booking.findOne(query).lean();
+    const doc = await Booking.findOne(query).lean();
+    return doc ? normalizeBookingRecord(doc) : null;
   }
   const bookings = await readLocalCollection("bookings");
-  return (
+  const found =
     bookings.find((b) =>
       stripeSessionId
         ? b.stripeSessionId === stripeSessionId
         : b.bookingRef === bookingRef
-    ) || null
-  );
+    ) || null;
+  return found ? normalizeBookingRecord(found) : null;
 }
 
 // --- SUBSCRIBERS (DOUBLE OPT-IN) ---
@@ -284,7 +477,7 @@ export async function upsertPendingSubscriber({
     const existing = await Subscriber.findOne({ email: normalizedEmail });
     if (existing) {
       if (existing.status === "confirmed") {
-        return { subscriber: existing.toObject(), alreadyConfirmed: true };
+        return { subscriber: serializeValue(existing.toObject()), alreadyConfirmed: true };
       }
       existing.name = name || existing.name;
       existing.source = source || existing.source;
@@ -297,7 +490,7 @@ export async function upsertPendingSubscriber({
       existing.confirmTokenExpiresAt = confirmTokenExpiresAt;
       if (!existing.unsubscribeToken) existing.unsubscribeToken = unsubscribeToken;
       await existing.save();
-      return { subscriber: existing.toObject(), alreadyConfirmed: false };
+      return { subscriber: serializeValue(existing.toObject()), alreadyConfirmed: false };
     }
 
     const doc = await Subscriber.create({
@@ -313,7 +506,7 @@ export async function upsertPendingSubscriber({
       confirmTokenExpiresAt,
       unsubscribeToken,
     });
-    return { subscriber: doc.toObject(), alreadyConfirmed: false };
+    return { subscriber: serializeValue(doc.toObject()), alreadyConfirmed: false };
   }
 
   const list = await readLocalCollection("subscribers");
@@ -378,7 +571,7 @@ export async function confirmSubscriberAtomically(confirmTokenHash) {
       },
       { new: true }
     ).lean();
-    return doc;
+    return doc ? serializeValue(doc) : null;
   }
 
   const list = await readLocalCollection("subscribers");
@@ -423,11 +616,12 @@ export async function unsubscribeByToken(unsubscribeToken) {
   const now = new Date();
   if (isDbConfigured()) {
     await dbConnect();
-    return Subscriber.findOneAndUpdate(
+    const doc = await Subscriber.findOneAndUpdate(
       { unsubscribeToken },
       { $set: { status: "unsubscribed", unsubscribedAt: now } },
       { new: true }
     ).lean();
+    return doc ? serializeValue(doc) : null;
   }
   const list = await readLocalCollection("subscribers");
   const idx = list.findIndex((s) => s.unsubscribeToken === unsubscribeToken);
@@ -1095,13 +1289,13 @@ export async function getAllBookings() {
   if (isDbConfigured()) {
     await dbConnect();
     const docs = await Booking.find({}).sort({ createdAt: -1 }).lean();
-    return docs.map(serializeValue);
+    return docs.map(normalizeBookingRecord);
   }
   const bookings = await readLocalCollection("bookings");
   return bookings
     .slice()
     .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
-    .map(serializeValue);
+    .map(normalizeBookingRecord);
 }
 
 export async function listAvailableProductStorageFiles() {
@@ -1125,27 +1319,32 @@ export async function getAdminDashboardStats() {
   let assessmentsCount = 0;
   let subscribersCount = 0;
   let confirmedSubscribersCount = 0;
+  let contactsCount = 0;
 
   if (isDbConfigured()) {
     await dbConnect();
-    const [asmtCount, subCount, confSubCount] = await Promise.all([
+    const [asmtCount, subCount, confSubCount, cntCount] = await Promise.all([
       Assessment.estimatedDocumentCount(),
       Subscriber.estimatedDocumentCount(),
       Subscriber.countDocuments({ status: "confirmed" }),
+      Contact.estimatedDocumentCount(),
     ]);
     assessmentsCount = asmtCount;
     subscribersCount = subCount;
     confirmedSubscribersCount = confSubCount;
+    contactsCount = cntCount;
   } else {
-    const [assessments, subscribers] = await Promise.all([
+    const [assessments, subscribers, contacts] = await Promise.all([
       readLocalCollection("assessments"),
       readLocalCollection("subscribers"),
+      readLocalCollection("contacts"),
     ]);
     assessmentsCount = assessments.length;
     subscribersCount = subscribers.length;
     confirmedSubscribersCount = subscribers.filter(
       (s) => s.status === "confirmed"
     ).length;
+    contactsCount = contacts.length;
   }
 
   const paidOrders = orders.filter((o) => (o.paymentStatus || "paid") === "paid");
@@ -1156,7 +1355,8 @@ export async function getAdminDashboardStats() {
     0
   );
   const bookingRevenuePence = paidBookings.reduce(
-    (sum, b) => sum + Math.round((Number(b.priceGbp) || 0) * 100),
+    (sum, b) =>
+      sum + (Number(b.pricePence) || Math.round((Number(b.priceGbp) || 0) * 100)),
     0
   );
   const totalUnitsSold = paidOrders.reduce(
@@ -1200,5 +1400,6 @@ export async function getAdminDashboardStats() {
     assessmentsCount,
     subscribersCount,
     confirmedSubscribersCount,
+    contactsCount,
   };
 }
