@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { sendViaResend } from "@/lib/email";
 import {
   saveContactRecord,
   updateContactNotificationStatus,
@@ -63,7 +64,7 @@ export async function POST(request) {
     let emailSkipped = true;
     if (process.env.RESEND_API_KEY) {
       try {
-        const resend = new Resend(process.env.RESEND_API_KEY);
+        const resend = new Resend(process.env.RESEND_API_KEY.trim());
 
         const fields = [
           { label: "Name", value: cleanName },
@@ -172,7 +173,7 @@ export async function POST(request) {
         `;
 
         await Promise.all([
-          resend.emails.send({
+          sendViaResend(resend, {
             from: FROM_EMAIL,
             to: TEAM_EMAIL,
             subject: `New Contact - ${cleanName}${
@@ -180,7 +181,7 @@ export async function POST(request) {
             }`,
             html: htmlContent,
           }),
-          resend.emails.send({
+          sendViaResend(resend, {
             from: FROM_EMAIL,
             to: cleanEmail,
             subject: "Thank you for contacting Axonova Consulting",

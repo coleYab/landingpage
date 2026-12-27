@@ -5,7 +5,20 @@ const ACCENT = "#a9fa60";
 
 function getResendClient() {
   if (!process.env.RESEND_API_KEY) return null;
-  return new Resend(process.env.RESEND_API_KEY);
+  return new Resend(process.env.RESEND_API_KEY.trim());
+}
+
+/** Sends a payload through Resend and throws if the SDK returns an API error object. */
+export async function sendViaResend(resend, payload) {
+  const result = await resend.emails.send(payload);
+  if (result?.error) {
+    throw new Error(
+      `Resend API error (${result.error.statusCode || result.error.name || "error"}): ${
+        result.error.message || "Email delivery failed"
+      }`
+    );
+  }
+  return result?.data || result;
 }
 
 function getFromEmail() {
@@ -119,7 +132,7 @@ export async function sendAssessmentResultsEmail({
     `,
   });
 
-  await resend.emails.send({
+  await sendViaResend(resend, {
     from: getFromEmail(),
     to: [getTeamEmail(), email].filter(Boolean),
     subject: `AI Readiness Assessment Results – ${totalScore}/100 (${readinessLevel})`,
@@ -185,7 +198,7 @@ export async function sendShopFulfillmentEmail({
       ]
     : [];
 
-  await resend.emails.send({
+  await sendViaResend(resend, {
     from: getFromEmail(),
     to: order.customerEmail,
     bcc: getTeamEmail(),
@@ -221,7 +234,7 @@ export async function sendBookingConfirmationEmail({ booking, siteUrl = "https:/
     `,
   });
 
-  await resend.emails.send({
+  await sendViaResend(resend, {
     from: getFromEmail(),
     to: [booking.email, getTeamEmail()].filter(Boolean),
     subject: `Booking Confirmed: ${booking.sessionTitle} (${booking.scheduledDate} ${booking.scheduledTimeLondon})`,
@@ -255,7 +268,7 @@ export async function sendNewsletterDoubleOptInEmail({
     `,
   });
 
-  await resend.emails.send({
+  await sendViaResend(resend, {
     from: getFromEmail(),
     to: email,
     subject: "Confirm your subscription — Axonova Practical AI Briefing",
@@ -287,7 +300,7 @@ export async function sendLeadMagnetWelcomeEmail({
     `,
   });
 
-  await resend.emails.send({
+  await sendViaResend(resend, {
     from: getFromEmail(),
     to: email,
     subject: "Welcome! Here is your Free Starter HR AI Prompt Pack",
