@@ -51,11 +51,28 @@ export async function GET(request, { params }) {
       );
     }
 
+    const storageTarget = String(targetItem.storageKey || "").trim();
+
+    if (/^https?:\/\//i.test(storageTarget)) {
+      let parsedUrl;
+      try {
+        parsedUrl = new URL(storageTarget);
+      } catch {
+        return NextResponse.json(
+          { error: "Invalid external delivery link configured for this product." },
+          { status: 500 }
+        );
+      }
+      if (parsedUrl.protocol === "https:" || parsedUrl.protocol === "http:") {
+        return NextResponse.redirect(parsedUrl.toString(), 302);
+      }
+    }
+
     const safeFilename = `${targetItem.slug}-${targetItem.license}.pdf`;
 
     if (isObjectStorageConfigured()) {
       const signedUrl = await createSignedProductUrl(
-        targetItem.storageKey,
+        storageTarget,
         safeFilename,
         120
       );
@@ -64,7 +81,7 @@ export async function GET(request, { params }) {
       }
     }
 
-    const { buffer } = await readLocalPrivateProduct(targetItem.storageKey);
+    const { buffer } = await readLocalPrivateProduct(storageTarget);
 
     return new NextResponse(buffer, {
       status: 200,

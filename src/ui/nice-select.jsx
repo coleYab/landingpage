@@ -26,30 +26,46 @@ const NiceSelect = ({
 
   return (
     <div
-      className={`nice-select ${(className, open && "open")}`}
+      className={`nice-select ${className || ""} ${open ? "open" : ""}`.trim()}
       role="button"
       tabIndex={0}
+      aria-haspopup="listbox"
+      aria-expanded={open}
       onClick={() => setOpen((prev) => !prev)}
-      onKeyPress={(e) => e}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setOpen((prev) => !prev);
+        } else if (e.key === "Escape") {
+          setOpen(false);
+        }
+      }}
       ref={ref}
     >
       <span className="current">{current?.text || placeholder}</span>
       <ul
         className="list"
-        role="menubar"
+        role="listbox"
         onClick={(e) => e.stopPropagation()}
-        onKeyPress={(e) => e.stopPropagation()}
+        onKeyDown={(e) => e.stopPropagation()}
       >
         {options?.map((item) => (
           <li
             key={item.value}
             data-value={item.value}
             className={`option ${
-              item.value === current?.value && "selected focus"
-            }`}
-            role="menuitem"
+              item.value === current?.value ? "selected focus" : ""
+            }`.trim()}
+            role="option"
+            aria-selected={item.value === current?.value}
+            tabIndex={0}
             onClick={() => currentHandler(item)}
-            onKeyPress={(e) => e}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                currentHandler(item);
+              }
+            }}
           >
             {item.text}
           </li>

@@ -8,7 +8,7 @@ const highlights = [
     featured: true,
     title: "Axonova AI Academy of London",
     description:
-      "Certified practical courses, live Zoom webinars & memberships delivered through our dedicated Thinkific portal.",
+      "Certified practical courses, live Zoom webinars & memberships delivered through our dedicated online Academy portal.",
     cta: "Explore Academy",
     href: "/academy",
   },

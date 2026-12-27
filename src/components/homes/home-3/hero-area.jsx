@@ -16,7 +16,7 @@ const proofCards = [
     id: 2,
     metric: "4 Core Pillars",
     label: "Academy, Strategy, Automation, Coaching",
-    detail: "End-to-end enablement from certified Thinkific training to board governance.",
+    detail: "End-to-end enablement from certified Academy training to board governance.",
   },
   {
     id: 3,

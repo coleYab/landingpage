@@ -79,8 +79,33 @@ export default function AdminModal({
           </button>
         </div>
 
-        <div className="p-4 overflow-auto">{children}</div>
+        <div className="p-4 overflow-auto admin-modal-body">{children}</div>
       </div>
+      <style jsx global>{`
+        .admin-modal-body .form-control {
+          border-radius: 10px;
+          border: 1px solid #cfe0db;
+          background-color: #fbfdfc;
+          color: #0b3937;
+          font-size: 13.5px;
+          padding: 9px 13px;
+          box-shadow: 0 1px 2px rgba(11, 57, 55, 0.04);
+          transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+        .admin-modal-body .form-control:focus {
+          border-color: #0b3937;
+          background-color: #ffffff;
+          box-shadow: 0 0 0 3px rgba(11, 57, 55, 0.11);
+          outline: none;
+        }
+        .admin-modal-body .form-control::placeholder {
+          color: #7d9690;
+        }
+        .admin-modal-body .form-label {
+          color: #163a37;
+          margin-bottom: 5px;
+        }
+      `}</style>
     </div>
   );
 }

@@ -10,12 +10,14 @@ import {
   EyeOff,
   GraduationCap,
   Layers,
+  Link2,
   Plus,
   Star,
   Trash2,
 } from "lucide-react";
 import { ACADEMY_CATEGORIES, buildThinkificUrl } from "@/data/academy-data";
 import AdminModal from "./AdminModal";
+import AdminSelect from "./AdminSelect";
 import {
   AdminAccordionRow,
   AdminAccordionShell,
@@ -46,7 +48,7 @@ function makeEmptyCourseDraft() {
     duration: "4 Hours",
     priceGbp: 249,
     priceSuffix: "",
-    thinkificPath: "/courses/",
+    thinkificPath: "",
     outcomesText: "",
     active: true,
   };
@@ -152,6 +154,28 @@ export default function AdminCoursesTab({
       return;
     }
 
+    const rawLink = draft.thinkificPath.trim();
+    if (!rawLink) {
+      setFormError(
+        "Please insert a course enrollment link (full https:// URL or portal path starting with /)."
+      );
+      return;
+    }
+    if (!/^https?:\/\//i.test(rawLink) && !rawLink.startsWith("/")) {
+      setFormError(
+        "Course enrollment link must start with https://, http://, or /."
+      );
+      return;
+    }
+    if (/^https?:\/\//i.test(rawLink)) {
+      try {
+        new URL(rawLink);
+      } catch {
+        setFormError("The course enrollment URL is not valid.");
+        return;
+      }
+    }
+
     const cleanSlug = slugify(draft.slug || draft.title);
     const payload = {
       title: draft.title.trim(),
@@ -168,7 +192,7 @@ export default function AdminCoursesTab({
       duration: draft.duration.trim() || "4 Hours",
       priceGbp: Number(draft.priceGbp) || 0,
       priceSuffix: draft.priceSuffix.trim(),
-      thinkificPath: draft.thinkificPath.trim() || `/courses/${cleanSlug}`,
+      thinkificPath: rawLink,
       outcomes: draft.outcomesText
         .split(/\r?\n/)
         .map((s) => s.trim())
@@ -257,7 +281,7 @@ export default function AdminCoursesTab({
             No Academy Courses Found
           </h5>
           <p className="text-muted small mb-3">
-            Add a new Thinkific course or adjust your track filter.
+            Add a new Academy course or adjust your track filter.
           </p>
           <button
             type="button"
@@ -447,12 +471,21 @@ export default function AdminCoursesTab({
                             className="small fw-bold text-uppercase mb-2"
                             style={{ color: "#5b7872", fontSize: "10.5px", letterSpacing: "0.8px" }}
                           >
-                            Tracks &amp; Thinkific Destination
+                            Tracks &amp; Enrollment Link
                           </div>
                           <div className="d-flex flex-column gap-2 small">
-                            <div>
-                              <span className="text-muted">Thinkific Path: </span>
-                              <code>{course.thinkificPath}</code>
+                            <div className="text-break">
+                              <span className="text-muted">Link: </span>
+                              <a
+                                href={thinkificHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="fw-semibold text-decoration-none d-inline-flex align-items-center gap-1"
+                                style={{ color: "#0b3937" }}
+                              >
+                                <span>{course.thinkificPath}</span>
+                                <ExternalLink size={11} />
+                              </a>
                             </div>
                             <div className="text-break">
                               <span className="text-muted">URL Slug: </span>
@@ -594,7 +627,7 @@ export default function AdminCoursesTab({
             ? "Add New Academy Course"
             : `Edit Course: ${editingCourse?.title || ""}`
         }
-        subtitle="Published courses appear immediately on /academy and link out to Thinkific."
+        subtitle="Published courses appear immediately on /academy and link to your enrollment URL."
         onClose={() => setEditingCourse(null)}
         maxWidth="720px"
       >
@@ -629,10 +662,6 @@ export default function AdminCoursesTab({
                       editingCourse === "new" && !slugTouched
                         ? nextSlug
                         : prev.slug,
-                    thinkificPath:
-                      editingCourse === "new" && !slugTouched
-                        ? `/courses/${nextSlug}`
-                        : prev.thinkificPath,
                   }));
                 }}
                 placeholder="e.g., AI Prompt Engineering for Finance Leaders"
@@ -666,17 +695,29 @@ export default function AdminCoursesTab({
             </div>
 
             <div className="col-md-6">
-              <label className="form-label small fw-bold">Thinkific Portal Path *</label>
-              <input
-                type="text"
-                required
-                value={draft.thinkificPath}
-                onChange={(e) =>
-                  setDraft({ ...draft, thinkificPath: e.target.value })
-                }
-                placeholder="/courses/applied-ai-for-hr-people-ops"
-                className="form-control"
-              />
+              <label className="form-label small fw-bold">
+                Course Enrollment Link (URL or Path) *
+              </label>
+              <div className="position-relative">
+                <Link2
+                  size={15}
+                  className="position-absolute top-50 start-0 translate-middle-y ms-3"
+                  style={{ color: "#5b7872", pointerEvents: "none" }}
+                />
+                <input
+                  type="text"
+                  required
+                  value={draft.thinkificPath}
+                  onChange={(e) =>
+                    setDraft({ ...draft, thinkificPath: e.target.value })
+                  }
+                  placeholder="https://academy.axonovaconsulting.co.uk/courses/..."
+                  className="form-control ps-5"
+                />
+              </div>
+              <div className="text-muted mt-1" style={{ fontSize: "11px" }}>
+                Paste any full <code>https://</code> course link or a portal path like <code>/courses/...</code>.
+              </div>
             </div>
 
             <div className="col-md-6">
@@ -754,14 +795,23 @@ export default function AdminCoursesTab({
 
             <div className="col-md-6">
               <label className="form-label small fw-bold">Badge Highlight Tone</label>
-              <select
+              <AdminSelect
+                ariaLabel="Badge highlight tone"
                 value={draft.badgeTone}
-                onChange={(e) => setDraft({ ...draft, badgeTone: e.target.value })}
-                className="form-select"
-              >
-                <option value="neutral">Neutral Mist</option>
-                <option value="accent">Lime Accent</option>
-              </select>
+                onChange={(val) => setDraft({ ...draft, badgeTone: val })}
+                options={[
+                  {
+                    value: "neutral",
+                    label: "Neutral Mist",
+                    swatch: "#dce6e3",
+                  },
+                  {
+                    value: "accent",
+                    label: "Lime Accent",
+                    swatch: "#a9fa60",
+                  },
+                ]}
+              />
             </div>
 
             <div className="col-12">
@@ -857,7 +907,7 @@ export default function AdminCoursesTab({
         <p className="mb-4 small text-secondary" style={{ lineHeight: 1.6 }}>
           Are you sure you want to delete{" "}
           <strong style={{ color: "#0b3937" }}>{deleteTarget?.title}</strong>?
-          Learners already enrolled directly inside Thinkific are unaffected.
+          Learners already enrolled on your external course portal are unaffected.
         </p>
         <div className="d-flex justify-content-end gap-2">
           <button

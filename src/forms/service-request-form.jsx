@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import NiceSelect from "../ui/nice-select";
+import AdminSelect from "../components/admin/AdminSelect";
 import { toast } from "react-toastify";
 
 // Module Data
@@ -47,16 +47,18 @@ const modules = [
   },
 ];
 
+const ACADEMY_OPTION = "Axonova AI Academy (Team Training)";
+
 const ServiceRequestForm = () => {
-  const [serviceType, setServiceType] = useState("AI Training");
+  const [serviceType, setServiceType] = useState(ACADEMY_OPTION);
   const [selectedModules, setSelectedModules] = useState([]);
 
   // Theme Color
   const themeColor = "#0b3937";
 
-  const selectHandler = (e) => {
-    setServiceType(e.value);
-    if (e.value !== "AI Training") {
+  const selectHandler = (nextVal) => {
+    setServiceType(nextVal);
+    if (nextVal !== ACADEMY_OPTION) {
       setSelectedModules([]);
     }
   };
@@ -126,7 +128,7 @@ const ServiceRequestForm = () => {
           e.preventDefault();
           const formData = new FormData(e.target);
 
-          if (serviceType === "AI Training" && selectedModules.length > 0) {
+          if (serviceType === ACADEMY_OPTION && selectedModules.length > 0) {
             formData.append("requested_modules", selectedModules.join(", "));
           }
 
@@ -170,25 +172,27 @@ const ServiceRequestForm = () => {
           <div className="col-12">
             <div className="postbox__select mb-30">
               <input type="hidden" name="service" value={serviceType} />
-              <NiceSelect
+              <AdminSelect
+                ariaLabel="Service type"
+                value={serviceType}
+                height="50px"
+                borderRadius="12px"
                 options={[
-                  { value: "AI Training", text: "AI Training", id: 0 },
-                  { value: "AI Consulting", text: "AI Consulting", id: 1 },
+                  { value: ACADEMY_OPTION, label: ACADEMY_OPTION },
+                  { value: "AI Consulting", label: "AI Consulting" },
                   {
                     value: "AI Solutions & Automations",
-                    text: "AI Solutions & Automations",
-                    id: 2,
+                    label: "AI Solutions & Automations",
                   },
-                  { value: "AI Coaching", text: "AI Coaching", id: 3 },
-                  { value: "Other", text: "Other", id: 4 },
+                  { value: "AI Coaching", label: "AI Coaching" },
+                  { value: "Other", label: "Other" },
                 ]}
-                defaultCurrent={0}
                 onChange={selectHandler}
               />
             </div>
           </div>
 
-          {serviceType === "AI Training" && (
+          {serviceType === ACADEMY_OPTION && (
             <div className="col-12 mb-30">
               <div
                 className="module-selection-box p-3 border rounded"

@@ -4,7 +4,23 @@ export const THINKIFIC_BASE_URL =
 
 export function buildThinkificUrl(pathSegment, campaign = "academy_catalog") {
   const base = THINKIFIC_BASE_URL.replace(/\/$/, "");
-  const cleanPath = pathSegment.startsWith("/") ? pathSegment : `/${pathSegment}`;
+  const raw = String(pathSegment || "/").trim();
+
+  if (/^https?:\/\//i.test(raw)) {
+    try {
+      const parsed = new URL(raw);
+      if (parsed.origin === new URL(base).origin && !parsed.searchParams.has("utm_source")) {
+        parsed.searchParams.set("utm_source", "axonovaconsulting.co.uk");
+        parsed.searchParams.set("utm_medium", "website");
+        parsed.searchParams.set("utm_campaign", campaign);
+      }
+      return parsed.toString();
+    } catch {
+      return base;
+    }
+  }
+
+  const cleanPath = raw.startsWith("/") ? raw : `/${raw}`;
   const separator = cleanPath.includes("?") ? "&" : "?";
   return `${base}${cleanPath}${separator}utm_source=axonovaconsulting.co.uk&utm_medium=website&utm_campaign=${encodeURIComponent(
     campaign

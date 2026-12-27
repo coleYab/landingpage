@@ -706,9 +706,18 @@ function normalizeProductInput(input, existing = null) {
       input?.fileFormats,
       existing?.fileFormats || ["Instant PDF"]
     ),
-    storageKey: String(
-      input?.storageKey ?? existing?.storageKey ?? "hr-hrbp-ai-prompt-library.pdf"
-    ).trim(),
+    storageKey: (() => {
+      const rawKey = String(
+        input?.storageKey ?? existing?.storageKey ?? "hr-hrbp-ai-prompt-library.pdf"
+      ).trim();
+      if (/^https?:\/\//i.test(rawKey)) {
+        return new URL(rawKey).toString();
+      }
+      if (/^[a-z][a-z0-9+.-]*:/i.test(rawKey)) {
+        throw new Error("Delivery link must use https://, http://, or a local filename.");
+      }
+      return rawKey;
+    })(),
     coverTheme:
       (input?.coverTheme ?? existing?.coverTheme) === "light-teal"
         ? "light-teal"
@@ -996,7 +1005,13 @@ function normalizeCourseInput(input, existing = null) {
   let thinkificPath = String(
     input?.thinkificPath ?? existing?.thinkificPath ?? `/courses/${slug}`
   ).trim();
-  if (thinkificPath && !thinkificPath.startsWith("/") && !thinkificPath.startsWith("http")) {
+  if (thinkificPath && /^https?:\/\//i.test(thinkificPath)) {
+    // Validate external URL cleanly without altering it
+    const parsed = new URL(thinkificPath);
+    thinkificPath = parsed.toString();
+  } else if (thinkificPath && /^[a-z][a-z0-9+.-]*:/i.test(thinkificPath)) {
+    throw new Error("Course link must use https://, http://, or a relative /path.");
+  } else if (thinkificPath && !thinkificPath.startsWith("/")) {
     thinkificPath = `/${thinkificPath}`;
   }
 

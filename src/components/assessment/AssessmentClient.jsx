@@ -608,7 +608,7 @@ export default function AssessmentClient() {
                       className="small fw-bold text-decoration-none d-inline-flex align-items-center gap-1"
                       style={{ color: BRAND_COLOR }}
                     >
-                      View on Thinkific (&pound;{recommendedAcademy.priceGbp}) <ExternalLink size={13} />
+                      Explore Course (&pound;{recommendedAcademy.priceGbp}) <ExternalLink size={13} />
                     </a>
                   </div>
                 </div>

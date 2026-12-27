@@ -32,7 +32,7 @@ export const services = {
         id: "service-ai-training",
         title: "Axonova AI Academy of London",
         tagline:
-          "Role-based certified AI courses, live webinars, and memberships delivered on Thinkific.",
+          "Role-based certified AI courses, live webinars, and memberships delivered via our online Academy portal.",
         description:
           "Practical, hands-on courses for HR, Leadership, and Operational teams — complete with progress tracking and verified completion certificates.",
         actionLabel: "Explore AI Academy",

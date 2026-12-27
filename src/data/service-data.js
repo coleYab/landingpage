@@ -15,7 +15,7 @@ const service_data = [
     description: (
       <>
         Practical, certified AI courses, live webinars, and team memberships
-        hosted on Thinkific for real workplace impact.
+        delivered via our online Academy portal for real workplace impact.
       </>
     ),
     delay: ".3s",

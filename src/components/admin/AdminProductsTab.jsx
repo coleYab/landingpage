@@ -8,12 +8,15 @@ import {
   Eye,
   EyeOff,
   FileText,
+  HardDrive,
+  Link2,
   Package,
   Plus,
   Star,
   Trash2,
 } from "lucide-react";
 import AdminModal from "./AdminModal";
+import AdminSelect from "./AdminSelect";
 import {
   AdminAccordionRow,
   AdminAccordionShell,
@@ -48,7 +51,11 @@ function slugify(text) {
     .replace(/^-+|-+$/g, "");
 }
 
-function makeEmptyDraft(storageFiles) {
+function isExternalUrl(value) {
+  return /^https?:\/\//i.test(String(value || "").trim());
+}
+
+function makeEmptyDraft() {
   return {
     title: "",
     slug: "",
@@ -63,7 +70,8 @@ function makeEmptyDraft(storageFiles) {
     rating: 4.9,
     reviewCount: 12,
     fileFormatsText: "Instant PDF, Notion Template",
-    storageKey: storageFiles[0] || "hr-hrbp-ai-prompt-library.pdf",
+    deliveryMode: "url",
+    storageKey: "",
     coverTheme: "dark-lime",
     sampleTitle: "",
     sampleBody: "",
@@ -73,6 +81,8 @@ function makeEmptyDraft(storageFiles) {
 }
 
 function toDraft(product, storageFiles) {
+  const existingTarget = String(product.storageKey || "").trim();
+  const isUrl = isExternalUrl(existingTarget);
   return {
     title: product.title || "",
     slug: product.slug || "",
@@ -87,8 +97,9 @@ function toDraft(product, storageFiles) {
     rating: product.rating ?? 4.9,
     reviewCount: product.reviewCount ?? 1,
     fileFormatsText: (product.fileFormats || []).join(", "),
+    deliveryMode: isUrl ? "url" : "file",
     storageKey:
-      product.storageKey || storageFiles[0] || "hr-hrbp-ai-prompt-library.pdf",
+      existingTarget || storageFiles[0] || "hr-hrbp-ai-prompt-library.pdf",
     coverTheme: product.coverTheme === "light-teal" ? "light-teal" : "dark-lime",
     sampleTitle: product.sampleTitle || "",
     sampleBody: product.sampleBody || "",
@@ -149,7 +160,7 @@ export default function AdminProductsTab({
   const openCreateModal = () => {
     setFormError("");
     setSlugTouched(false);
-    setDraft(makeEmptyDraft(storageFiles));
+    setDraft(makeEmptyDraft());
     setEditingProduct("new");
   };
 
@@ -165,6 +176,25 @@ export default function AdminProductsTab({
     setFormError("");
     if (!draft.title.trim()) {
       setFormError("Product title is required.");
+      return;
+    }
+
+    const rawDelivery = draft.storageKey.trim();
+    if (draft.deliveryMode === "url") {
+      if (!rawDelivery || !isExternalUrl(rawDelivery)) {
+        setFormError(
+          "Please insert a valid https:// or http:// delivery link (e.g., Google Drive, Notion, Dropbox, or R2 URL)."
+        );
+        return;
+      }
+      try {
+        new URL(rawDelivery);
+      } catch {
+        setFormError("The delivery link URL is not valid.");
+        return;
+      }
+    } else if (!rawDelivery) {
+      setFormError("Please select or enter a local delivery file name.");
       return;
     }
 
@@ -188,7 +218,7 @@ export default function AdminProductsTab({
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean),
-      storageKey: draft.storageKey.trim() || "hr-hrbp-ai-prompt-library.pdf",
+      storageKey: rawDelivery,
       coverTheme: draft.coverTheme,
       sampleTitle: draft.sampleTitle.trim(),
       sampleBody: draft.sampleBody.trim(),
@@ -497,9 +527,26 @@ export default function AdminProductsTab({
                             Catalogue &amp; Delivery Specs
                           </div>
                           <div className="d-flex flex-column gap-2 small">
-                            <div>
-                              <span className="text-muted">Delivery File: </span>
-                              <code>{product.storageKey}</code>
+                            <div className="text-break">
+                              <span className="text-muted">
+                                {isExternalUrl(product.storageKey)
+                                  ? "Delivery Link: "
+                                  : "Delivery File: "}
+                              </span>
+                              {isExternalUrl(product.storageKey) ? (
+                                <a
+                                  href={product.storageKey}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="fw-semibold text-decoration-none d-inline-flex align-items-center gap-1"
+                                  style={{ color: "#0b3937" }}
+                                >
+                                  <span>{product.storageKey}</span>
+                                  <ExternalLink size={11} />
+                                </a>
+                              ) : (
+                                <code>{product.storageKey}</code>
+                              )}
                             </div>
                             <div>
                               <span className="text-muted">URL Slug: </span>
@@ -706,64 +753,54 @@ export default function AdminProductsTab({
 
             <div className="col-md-4">
               <label className="form-label small fw-bold">Format</label>
-              <select
-                value={
-                  DEFAULT_FORMATS.includes(draft.format) ? draft.format : "__custom"
-                }
-                onChange={(e) => {
-                  if (e.target.value !== "__custom") {
-                    setDraft({ ...draft, format: e.target.value });
-                  }
-                }}
-                className="form-select"
-              >
-                {DEFAULT_FORMATS.map((f) => (
-                  <option key={f} value={f}>
-                    {f}
-                  </option>
-                ))}
-                {!DEFAULT_FORMATS.includes(draft.format) && (
-                  <option value="__custom">{draft.format}</option>
-                )}
-              </select>
+              <AdminSelect
+                ariaLabel="Product format"
+                value={draft.format}
+                onChange={(val) => setDraft({ ...draft, format: val })}
+                options={[
+                  ...DEFAULT_FORMATS.map((f) => ({ value: f, label: f })),
+                  ...(!DEFAULT_FORMATS.includes(draft.format) && draft.format
+                    ? [{ value: draft.format, label: draft.format }]
+                    : []),
+                ]}
+              />
             </div>
 
             <div className="col-md-4">
               <label className="form-label small fw-bold">Function Area</label>
-              <select
-                value={
-                  DEFAULT_FUNCTIONS.includes(draft.functionArea)
-                    ? draft.functionArea
-                    : "__custom"
-                }
-                onChange={(e) => {
-                  if (e.target.value !== "__custom") {
-                    setDraft({ ...draft, functionArea: e.target.value });
-                  }
-                }}
-                className="form-select"
-              >
-                {DEFAULT_FUNCTIONS.map((fn) => (
-                  <option key={fn} value={fn}>
-                    {fn}
-                  </option>
-                ))}
-                {!DEFAULT_FUNCTIONS.includes(draft.functionArea) && (
-                  <option value="__custom">{draft.functionArea}</option>
-                )}
-              </select>
+              <AdminSelect
+                ariaLabel="Function area"
+                value={draft.functionArea}
+                onChange={(val) => setDraft({ ...draft, functionArea: val })}
+                options={[
+                  ...DEFAULT_FUNCTIONS.map((fn) => ({ value: fn, label: fn })),
+                  ...(!DEFAULT_FUNCTIONS.includes(draft.functionArea) &&
+                  draft.functionArea
+                    ? [{ value: draft.functionArea, label: draft.functionArea }]
+                    : []),
+                ]}
+              />
             </div>
 
             <div className="col-md-4">
               <label className="form-label small fw-bold">Cover Theme</label>
-              <select
+              <AdminSelect
+                ariaLabel="Cover theme"
                 value={draft.coverTheme}
-                onChange={(e) => setDraft({ ...draft, coverTheme: e.target.value })}
-                className="form-select"
-              >
-                <option value="dark-lime">Dark Emerald &amp; Lime</option>
-                <option value="light-teal">Light Mint &amp; Teal</option>
-              </select>
+                onChange={(val) => setDraft({ ...draft, coverTheme: val })}
+                options={[
+                  {
+                    value: "dark-lime",
+                    label: "Dark Emerald & Lime",
+                    swatch: "linear-gradient(135deg, #0b3937 50%, #a9fa60 50%)",
+                  },
+                  {
+                    value: "light-teal",
+                    label: "Light Mint & Teal",
+                    swatch: "linear-gradient(135deg, #e7f5f1 50%, #1c6b64 50%)",
+                  },
+                ]}
+              />
             </div>
 
             <div className="col-md-3">
@@ -822,40 +859,117 @@ export default function AdminProductsTab({
             </div>
 
             <div className="col-md-6">
-              <label className="form-label small fw-bold">
-                Digital Delivery File (<code>storage/products/</code>)
-              </label>
-              {storageFiles.length > 0 ? (
-                <select
-                  value={
-                    storageFiles.includes(draft.storageKey)
-                      ? draft.storageKey
-                      : "__custom"
-                  }
-                  onChange={(e) => {
-                    if (e.target.value !== "__custom") {
-                      setDraft({ ...draft, storageKey: e.target.value });
-                    }
+              <div className="d-flex align-items-center justify-content-between gap-2 mb-1">
+                <label className="form-label small fw-bold mb-0">
+                  Digital Delivery {draft.deliveryMode === "url" ? "Link *" : "File *"}
+                </label>
+                <div
+                  className="d-inline-flex p-1 rounded-pill"
+                  style={{
+                    backgroundColor: "#eaf2ef",
+                    border: "1px solid #d2e2dc",
                   }}
-                  className="form-select mb-1"
                 >
-                  {storageFiles.map((f) => (
-                    <option key={f} value={f}>
-                      {f}
-                    </option>
-                  ))}
-                  {!storageFiles.includes(draft.storageKey) && (
-                    <option value="__custom">Custom: {draft.storageKey}</option>
-                  )}
-                </select>
-              ) : null}
-              <input
-                type="text"
-                value={draft.storageKey}
-                onChange={(e) => setDraft({ ...draft, storageKey: e.target.value })}
-                placeholder="hr-hrbp-ai-prompt-library.pdf"
-                className="form-control form-control-sm"
-              />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        deliveryMode: "url",
+                        storageKey: isExternalUrl(prev.storageKey)
+                          ? prev.storageKey
+                          : "",
+                      }))
+                    }
+                    className="btn btn-sm border-0 rounded-pill d-inline-flex align-items-center gap-1 fw-semibold"
+                    style={{
+                      height: "24px",
+                      padding: "0 10px",
+                      fontSize: "11px",
+                      ...(draft.deliveryMode === "url"
+                        ? { backgroundColor: "#0b3937", color: "#a9fa60" }
+                        : { backgroundColor: "transparent", color: "#3d5e57" }),
+                    }}
+                  >
+                    <Link2 size={11} /> Link
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        deliveryMode: "file",
+                        storageKey:
+                          !isExternalUrl(prev.storageKey) && prev.storageKey
+                            ? prev.storageKey
+                            : storageFiles[0] || "hr-hrbp-ai-prompt-library.pdf",
+                      }))
+                    }
+                    className="btn btn-sm border-0 rounded-pill d-inline-flex align-items-center gap-1 fw-semibold"
+                    style={{
+                      height: "24px",
+                      padding: "0 10px",
+                      fontSize: "11px",
+                      ...(draft.deliveryMode === "file"
+                        ? { backgroundColor: "#0b3937", color: "#a9fa60" }
+                        : { backgroundColor: "transparent", color: "#3d5e57" }),
+                    }}
+                  >
+                    <HardDrive size={11} /> Local File
+                  </button>
+                </div>
+              </div>
+
+              {draft.deliveryMode === "url" ? (
+                <div>
+                  <div className="position-relative">
+                    <Link2
+                      size={15}
+                      className="position-absolute top-50 start-0 translate-middle-y ms-3"
+                      style={{ color: "#5b7872", pointerEvents: "none" }}
+                    />
+                    <input
+                      type="url"
+                      required
+                      value={draft.storageKey}
+                      onChange={(e) =>
+                        setDraft({ ...draft, storageKey: e.target.value })
+                      }
+                      placeholder="https://drive.google.com/... or notion.so/..."
+                      className="form-control ps-5"
+                      style={{ height: "42px" }}
+                    />
+                  </div>
+                  <div className="text-muted mt-1" style={{ fontSize: "11px" }}>
+                    Buyers redirect here via a 72h / 5-click protected download link after payment.
+                  </div>
+                </div>
+              ) : storageFiles.length > 0 ? (
+                <AdminSelect
+                  ariaLabel="Local delivery file"
+                  value={draft.storageKey}
+                  onChange={(val) => setDraft({ ...draft, storageKey: val })}
+                  options={[
+                    ...storageFiles.map((f) => ({ value: f, label: f })),
+                    ...(!storageFiles.includes(draft.storageKey) &&
+                    draft.storageKey &&
+                    !isExternalUrl(draft.storageKey)
+                      ? [{ value: draft.storageKey, label: draft.storageKey }]
+                      : []),
+                  ]}
+                />
+              ) : (
+                <input
+                  type="text"
+                  value={draft.storageKey}
+                  onChange={(e) =>
+                    setDraft({ ...draft, storageKey: e.target.value })
+                  }
+                  placeholder="hr-hrbp-ai-prompt-library.pdf"
+                  className="form-control"
+                  style={{ height: "42px" }}
+                />
+              )}
             </div>
 
             <div className="col-md-6">
