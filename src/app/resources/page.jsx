@@ -2,7 +2,7 @@ import ResourcesClient from "@/components/resources/ResourcesClient";
 import { getAllResources } from "@/lib/resources-cms";
 
 export const metadata = {
-  title: "Resources & Thought Leadership | Axonova Consulting",
+  title: "Resources & Thought Leadership",
   description:
     "Explore Axonova executive briefings on AI Strategy, HR & L&D workflows, UK GDPR governance, and safe prompt engineering.",
   alternates: {

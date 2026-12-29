@@ -19,7 +19,7 @@ export default function ShopSuccessClient() {
 
   useEffect(() => {
     if (!sessionId) {
-      setError("No Stripe Checkout session ID found in URL.");
+      setError("We couldn't find an order reference in this link. Please check your confirmation email.");
       setLoading(false);
       return;
     }
@@ -79,9 +79,9 @@ export default function ShopSuccessClient() {
             ) : error ? (
               <div className="text-center py-4">
                 <AlertCircle size={46} className="text-danger mb-3" />
-                <h3 className="fw-bold mb-2" style={{ color: "#0b3937" }}>
+                <h1 className="h3 fw-bold mb-2" style={{ color: "#0b3937" }}>
                   Could Not Verify Order
-                </h3>
+                </h1>
                 <p className="text-muted mb-4">{error}</p>
                 <Link
                   href="/shop"

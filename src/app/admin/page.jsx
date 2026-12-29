@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import AdminPortalClient from "@/components/admin/AdminPortalClient";
 import { getAdminConfig, getAdminSessionFromCookies } from "@/lib/admin-auth";
 import {
@@ -12,7 +13,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Admin Portal | Axonova Consulting",
+  title: "Admin Portal",
   robots: { index: false, follow: false },
 };
 
@@ -21,12 +22,7 @@ export default async function AdminPage() {
   const session = await getAdminSessionFromCookies();
 
   if (!session) {
-    return (
-      <AdminPortalClient
-        initialSession={null}
-        authConfigured={config.configured}
-      />
-    );
+    redirect("/admin/login");
   }
 
   const [stats, orders, bookings, products, courses, storageFiles] =

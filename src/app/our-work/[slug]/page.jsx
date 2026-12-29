@@ -13,10 +13,10 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const cs = getCaseStudyBySlug(slug);
   if (!cs) {
-    return { title: "Case Study Not Found | Axonova Consulting" };
+    return { title: "Case Study Not Found" };
   }
   return {
-    title: `${cs.title} | Axonova Case Study`,
+    title: cs.title,
     description: cs.summary,
     alternates: {
       canonical: `https://axonovaconsulting.co.uk/our-work/${cs.slug}`,
@@ -32,8 +32,8 @@ export default async function CaseStudyDetailPage({ params }) {
   return (
     <>
       <HeaderThree />
-      <main style={{ paddingTop: "115px", backgroundColor: "#f7faf9" }}>
-        <div className="container py-5">
+      <main style={{ paddingTop: "80px", backgroundColor: "#f7faf9" }}>
+        <div className="container pt-3 pb-5">
           <div className="mb-3 small text-muted">
             <Link href="/our-work" className="text-decoration-none fw-semibold" style={{ color: "#0b3937" }}>
               <ArrowLeft size={14} className="me-1" /> Our Work

@@ -5,8 +5,8 @@ import NewService from "@/components/new-service";
 export const metadata = {
   // Title: Focused on action and starting the journey
   title: {
-    default: "Start Your AI Journey Today: Book a Session or Assessment | Axonova",
-    template: "Start Now | Axonova AI Consulting",
+    default: "Start Your AI Journey Today: Book a Session or Assessment",
+    template: "Start Now | AI Consulting",
   },
 
   // Detailed Description: Clear Call-to-Action (CTA) and benefit.

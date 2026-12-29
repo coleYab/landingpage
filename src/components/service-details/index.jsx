@@ -14,7 +14,7 @@ const ServiceDetails = ({ initialTab }) => {
       <div id="smooth-wrapper">
         <div id="smooth-content">
           <main>
-            <BreadcrumbTwo title={title} innertitle={title} />
+            <BreadcrumbTwo title={title} innertitle={title} asHeading="h2" />
             <ServiceDetailsArea initialTab={initialTab} />
           </main>
           <FooterThree />

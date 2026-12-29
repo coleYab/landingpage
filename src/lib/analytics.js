@@ -15,6 +15,28 @@ export function hasAnalyticsConsent() {
   }
 }
 
+export function clearAnalyticsCookies() {
+  if (typeof document === "undefined") return;
+  try {
+    const names = document.cookie
+      .split(";")
+      .map((part) => part.split("=")[0]?.trim())
+      .filter((name) => name && (name === "_ga" || name === "_gid" || name.startsWith("_ga_")));
+    const hostParts = window.location.hostname.split(".");
+    const domains = ["", window.location.hostname];
+    if (hostParts.length >= 2) {
+      domains.push(`.${hostParts.slice(-2).join(".")}`);
+    }
+    for (const name of names) {
+      for (const domain of domains) {
+        document.cookie = `${name}=; Max-Age=0; path=/;${domain ? ` domain=${domain};` : ""}`;
+      }
+    }
+  } catch {
+    // Ignore cookie clearing errors
+  }
+}
+
 export function trackEvent(eventName, params = {}) {
   if (typeof window === "undefined") return;
   if (!hasAnalyticsConsent()) return;

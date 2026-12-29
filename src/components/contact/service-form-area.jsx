@@ -47,7 +47,7 @@ const RequestServiceArea = () => {
                       className="btn fw-bold rounded-pill px-4 py-2"
                       style={{ backgroundColor: "#a9fa60", color: "#0b3937" }}
                     >
-                      Prefer Live Calendar Booking? Schedule on /book &rarr;
+                      Prefer Live Calendar Booking? View Available Times &rarr;
                     </Link>
                   </div>
                 </div>

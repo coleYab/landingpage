@@ -15,10 +15,10 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const article = await getResourceBySlug(slug);
-  if (!article) return { title: "Article Not Found | Axonova Resources" };
+  if (!article) return { title: "Article Not Found" };
 
   return {
-    title: `${article.title} | Axonova Insights`,
+    title: article.title,
     description: article.summary,
     keywords: article.seoKeywords,
     alternates: {
@@ -64,13 +64,13 @@ export default async function ResourceDetailPage({ params }) {
   return (
     <>
       <HeaderThree />
-      <main style={{ paddingTop: "115px", backgroundColor: "#ffffff", minHeight: "100vh" }}>
+      <main style={{ paddingTop: "80px", backgroundColor: "#ffffff", minHeight: "100vh" }}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
 
-        <div className="container py-5">
+        <div className="container pt-3 pb-5">
           <div className="mx-auto" style={{ maxWidth: "820px" }}>
             <div className="small text-muted mb-3">
               <Link href="/resources" className="text-decoration-none fw-semibold" style={{ color: "#0b3937" }}>

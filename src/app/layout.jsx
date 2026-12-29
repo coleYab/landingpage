@@ -32,7 +32,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" suppressHydrationWarning={true}>
+    <html lang="en-GB" suppressHydrationWarning={true}>
       <body className={`${manrope.variable} ${sora.variable}`}>
         <ContextProvider>
           {children}

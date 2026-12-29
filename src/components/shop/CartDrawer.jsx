@@ -23,6 +23,7 @@ export default function CartDrawer() {
   } = useAppContext();
 
   const [checkingOut, setCheckingOut] = useState(false);
+  const [digitalSupplyConsent, setDigitalSupplyConsent] = useState(false);
   const itemsScrollRef = useRef(null);
 
   useEffect(() => {
@@ -181,6 +182,10 @@ export default function CartDrawer() {
 
   const handleCheckout = async () => {
     if (!basketItems.length || checkingOut) return;
+    if (!digitalSupplyConsent) {
+      toast.error("Please tick the confirmation box to continue.");
+      return;
+    }
     setCheckingOut(true);
 
     trackShopCheckout({
@@ -199,13 +204,13 @@ export default function CartDrawer() {
             quantity: i.quantity,
           })),
           promoCode: promoCode.trim() || undefined,
+          digitalSupplyConsent: true,
         }),
       });
       const data = await res.json();
       if (!res.ok || !data.url) {
         toast.error(
-          data.error ||
-            "Stripe Checkout could not be started. Please check Stripe API configuration."
+          data.error || "Checkout is temporarily unavailable. Please try again shortly."
         );
         setCheckingOut(false);
         return;
@@ -622,19 +627,64 @@ export default function CartDrawer() {
               </div>
             </div>
 
+            <label
+              className="d-flex align-items-start gap-2 mb-3"
+              style={{
+                fontSize: "11.5px",
+                lineHeight: 1.45,
+                color: "#3d5551",
+                cursor: "pointer",
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={digitalSupplyConsent}
+                onChange={(e) => setDigitalSupplyConsent(e.target.checked)}
+                style={{
+                  marginTop: "2px",
+                  accentColor: "#0b3937",
+                  flexShrink: 0,
+                  cursor: "pointer",
+                }}
+              />
+              <span>
+                I want immediate access to my download and agree to the{" "}
+                <Link href="/terms" style={{ color: "#0b3937", textDecoration: "underline" }}>
+                  Terms
+                </Link>{" "}
+                &amp;{" "}
+                <Link href="/privacy-policy" style={{ color: "#0b3937", textDecoration: "underline" }}>
+                  Privacy Policy
+                </Link>
+                {" "}(14-day cancellation ends once downloaded, except for faulty files).
+              </span>
+            </label>
+
             <button
               type="button"
               onClick={handleCheckout}
-              disabled={checkingOut}
+              disabled={checkingOut || !digitalSupplyConsent}
               className="btn w-100 fw-bold d-flex align-items-center justify-content-center gap-2"
-              style={{
-                background: "linear-gradient(135deg, #a9fa60 0%, #93ee40 100%)",
-                color: "#0b3937",
-                borderRadius: "14px",
-                height: "50px",
-                fontSize: "15px",
-                boxShadow: "0 10px 24px rgba(138, 224, 62, 0.34)",
-              }}
+              style={
+                !digitalSupplyConsent
+                  ? {
+                      background: "#dce7e4",
+                      color: "#6b807b",
+                      borderRadius: "14px",
+                      height: "50px",
+                      fontSize: "15px",
+                      cursor: "not-allowed",
+                      boxShadow: "none",
+                    }
+                  : {
+                      background: "linear-gradient(135deg, #a9fa60 0%, #93ee40 100%)",
+                      color: "#0b3937",
+                      borderRadius: "14px",
+                      height: "50px",
+                      fontSize: "15px",
+                      boxShadow: "0 10px 24px rgba(138, 224, 62, 0.34)",
+                    }
+              }
             >
               {checkingOut ? (
                 "Redirecting to Stripe..."

@@ -5,7 +5,7 @@ import { getBookedSlotsMap } from "@/lib/persistence";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Book a Consultation or 1:1 AI Coaching | Axonova Consulting",
+  title: "Book a Consultation or 1:1 AI Coaching",
   description:
     "Schedule a Free 20-Min AI Discovery Call, Executive AI Strategy Consultation (£250), or 1:1 Personalised AI Coaching (£195) in Europe/London time.",
   alternates: {

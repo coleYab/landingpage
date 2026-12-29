@@ -17,7 +17,7 @@ export async function POST(request) {
         {
           success: false,
           error:
-            "Admin credentials are not configured. Set ADMIN_EMAIL, ADMIN_PASSWORD, and ADMIN_SESSION_SECRET in .env.local.",
+            "Admin sign-in is temporarily unavailable. Please contact the site administrator.",
         },
         { status: 503 }
       );

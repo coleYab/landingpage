@@ -8,7 +8,7 @@ export default function NewsletterCapture({
   source = "resources",
   variant = "banner", // "banner" | "footer" | "compact"
   title = "Get Our Monthly Practical AI Briefing",
-  subtitle = "Plus instant access to our Free HR Prompt Starter Pack (UK GDPR compliant).",
+  subtitle = "Plus instant access to our Free HR Prompt Starter Pack.",
   buttonLabel = "Subscribe Free",
 }) {
   const [email, setEmail] = useState("");
@@ -137,11 +137,10 @@ export default function NewsletterCapture({
               style={{ marginTop: "3px", accentColor: "#a9fa60", flexShrink: 0 }}
             />
             <span>
-              I agree to receive Axonova AI briefings &amp; prompt packs (double opt-in;{" "}
+              Send me monthly AI briefings &amp; free prompt packs.{" "}
               <Link href="/privacy-policy" style={{ color: "#a9fa60", textDecoration: "underline" }}>
                 Privacy Policy
               </Link>
-              ).
             </span>
           </label>
         </form>
@@ -375,8 +374,7 @@ export default function NewsletterCapture({
                   style={{ marginTop: "3px", accentColor: "#a9fa60", flexShrink: 0 }}
                 />
                 <span>
-                  I agree to receive email updates &amp; the free prompt pack (UK GDPR
-                  compliant; 1-click unsubscribe).{" "}
+                  Send me email updates &amp; the free prompt pack.{" "}
                   <Link
                     href="/privacy-policy"
                     style={{ color: "#a9fa60", textDecoration: "underline", fontWeight: 600 }}
@@ -391,7 +389,7 @@ export default function NewsletterCapture({
                 style={{ fontSize: "11px", color: "#9fc4bc" }}
               >
                 <ShieldCheck size={12} style={{ color: "#a9fa60" }} />
-                Double opt-in verified &bull; Never shared with third parties
+                Unsubscribe anytime &bull; Never sold to third parties
               </div>
             </form>
 

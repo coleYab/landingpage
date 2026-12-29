@@ -1,5 +1,6 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Cal, { getCalApi } from "@calcom/embed-react";
 import HeaderThree from "@/layout/headers/header-3";
@@ -706,6 +707,20 @@ export default function BookClient({ initialBookedSlots = {} }) {
                         />
                       </div>
                     </div>
+
+                    <p className="text-muted mb-2" style={{ fontSize: "11.5px", lineHeight: 1.45 }}>
+                      Used only to confirm your session.
+                      {selectedSession.priceGbp > 0
+                        ? " Paid sessions can be rescheduled once with 24h notice."
+                        : ""}{" "}
+                      <Link href="/privacy-policy" style={{ color: "#0b3937", textDecoration: "underline" }}>
+                        Privacy Policy
+                      </Link>{" "}
+                      &bull;{" "}
+                      <Link href="/terms" style={{ color: "#0b3937", textDecoration: "underline" }}>
+                        Terms
+                      </Link>
+                    </p>
 
                     <button
                       type="submit"

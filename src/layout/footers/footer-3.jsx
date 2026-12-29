@@ -25,7 +25,6 @@ const footer_content = {
         { name: "Resources", link: "/resources" },
         { name: "AI Readiness", link: "/ai-readiness-assessment" },
         { name: "Book Consultation", link: "/book" },
-        { name: "Admin Portal", link: "/admin" },
       ],
     },
     {
@@ -45,7 +44,7 @@ const footer_content = {
       id: 3,
       cls_1: "col-xl-2 col-lg-2",
       cls_2: "footer-col-3-3",
-      title: "Legal (UK)",
+      title: "Legal",
       links: [
         { name: "Privacy Policy", link: "/privacy-policy" },
         { name: "Terms & Conditions", link: "/terms" },
@@ -155,7 +154,7 @@ const FooterThree = () => {
                           {item.links.map((link, idx) => (
                             <li key={idx}>
                               <Link
-                                style={{ color: "#e0f0ec" }}
+                                style={{ color: "#e0f0ec", whiteSpace: "nowrap" }}
                                 href={link.link}
                               >
                                 {link.name}

@@ -143,7 +143,7 @@ export async function POST(request) {
         {
           success: false,
           error:
-            "Stripe payments are not configured yet. Set STRIPE_SECRET_KEY in .env.local or book a Free Discovery Call.",
+            "Paid bookings are temporarily unavailable. Please try again shortly or book a Free Discovery Call.",
         },
         { status: 503 }
       );
@@ -167,7 +167,14 @@ export async function POST(request) {
         },
       ],
       tax_id_collection: { enabled: true },
+      billing_address_collection: "required",
       allow_promotion_codes: true,
+      custom_text: {
+        submit: {
+          message:
+            "Paid sessions may be rescheduled once with 24h notice (Europe/London). See our Terms & Privacy Policy at axonovaconsulting.co.uk.",
+        },
+      },
       success_url: `${siteUrl}/book/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${siteUrl}/book?session=${session.id}`,
       metadata: {

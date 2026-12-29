@@ -4,7 +4,7 @@ import { getPublicProducts } from "@/lib/persistence";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Digital Resource Shop | Prompt Libraries, Toolkits & Playbooks | Axonova",
+  title: "Digital Resource Shop | Prompt Libraries, Toolkits & Playbooks",
   description:
     "Instant-download AI Prompt Libraries, Toolkits, Playbooks, Handbooks, Books, and Frameworks for HR, Talent Acquisition, L&D, Performance Management, HRBP, and Risk Management.",
   alternates: {

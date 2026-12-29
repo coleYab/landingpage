@@ -5,7 +5,7 @@ import { sendNewsletterDoubleOptInEmail } from "@/lib/email";
 import { getSiteUrl } from "@/lib/stripe";
 
 const CONSENT_TEXT =
-  "I agree to receive email updates and the free prompt pack from Axonova Consulting (UK GDPR & PECR double opt-in).";
+  "Send me monthly AI briefings and free prompt packs (confirm via email, unsubscribe anytime).";
 
 export async function POST(request) {
   try {
@@ -26,7 +26,7 @@ export async function POST(request) {
       return NextResponse.json(
         {
           success: false,
-          error: "Explicit consent checkbox must be ticked before subscribing (UK GDPR / PECR).",
+          error: "Please tick the box to confirm you want to receive email updates.",
         },
         { status: 400 }
       );

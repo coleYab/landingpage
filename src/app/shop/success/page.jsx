@@ -2,7 +2,7 @@ import React, { Suspense } from "react";
 import ShopSuccessClient from "@/components/shop/ShopSuccessClient";
 
 export const metadata = {
-  title: "Order Confirmed & Instant Download | Axonova Digital Shop",
+  title: "Order Confirmed & Instant Download",
   robots: { index: false, follow: false },
 };
 

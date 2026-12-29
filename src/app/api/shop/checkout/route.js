@@ -9,10 +9,22 @@ export async function POST(request) {
     const body = await request.json();
     const rawItems = Array.isArray(body?.items) ? body.items : [];
     const promoCode = typeof body?.promoCode === "string" ? body.promoCode.trim() : "";
+    const digitalSupplyConsent = body?.digitalSupplyConsent === true;
 
     if (rawItems.length === 0) {
       return NextResponse.json(
         { success: false, error: "Your basket is empty." },
+        { status: 400 }
+      );
+    }
+
+    if (!digitalSupplyConsent) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Please tick the confirmation box to continue to checkout.",
+        },
         { status: 400 }
       );
     }
@@ -89,7 +101,7 @@ export async function POST(request) {
         {
           success: false,
           error:
-            "Stripe Checkout is not configured yet. Please set STRIPE_SECRET_KEY in .env.local.",
+            "Online payments are temporarily unavailable. Please try again shortly.",
         },
         { status: 503 }
       );
@@ -136,10 +148,18 @@ export async function POST(request) {
       success_url: `${siteUrl}/shop/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${siteUrl}/shop`,
       tax_id_collection: { enabled: true },
-      billing_address_collection: "auto",
+      billing_address_collection: "required",
       customer_creation: "always",
+      custom_text: {
+        submit: {
+          message:
+            "Digital items are available immediately after payment. See our Terms & Privacy Policy at axonovaconsulting.co.uk.",
+        },
+      },
       metadata: {
         kind: "shop",
+        digitalSupplyConsent: "true",
+        digitalSupplyConsentAt: new Date().toISOString(),
         itemsJson: JSON.stringify(
           validatedItems.map((i) => ({
             slug: i.product.slug,

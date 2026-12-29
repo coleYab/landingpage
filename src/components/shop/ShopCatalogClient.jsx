@@ -59,8 +59,8 @@ export default function ShopCatalogClient({ initialProducts = SHOP_PRODUCTS }) {
   return (
     <>
       <HeaderThree />
-      <main style={{ paddingTop: "110px", backgroundColor: "#f7faf9", minHeight: "100vh" }}>
-        <div className="container py-5">
+      <main style={{ paddingTop: "80px", backgroundColor: "#f7faf9", minHeight: "100vh" }}>
+        <div className="container pt-3 pb-5">
           {/* Header & Dual-Axis Filters matching 02-digital-shop-page.jpg */}
           <div className="mb-4">
             <div className="small text-muted mb-2">

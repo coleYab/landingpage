@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import Link from "next/link";
 import AdminSelect from "../components/admin/AdminSelect";
 import { toast } from "react-toastify";
 
@@ -11,7 +12,7 @@ const modules = [
   },
   {
     id: "mod2",
-    title: "Module 2: AI for daily productivity",
+    title: "Module 2: AI for Daily Productivity",
     description:
       "Hands-on guidance on using AI tools for emails, reports, etc.",
   },
@@ -42,8 +43,8 @@ const modules = [
   },
   {
     id: "mod8",
-    title: "Module 8: Change Management for effective AI adoption",
-    description: "Prepares organizations for the human side of AI adoption.",
+    title: "Module 8: Change Management for Effective AI Adoption",
+    description: "Prepares organisations for the human side of AI adoption.",
   },
 ];
 
@@ -216,7 +217,7 @@ const ServiceRequestForm = () => {
                     id="selectAll"
                     checked={isAllSelected}
                     onChange={handleSelectAll}
-                    style={{ cursor: "pointer", accentColor: themeColor }}
+                    style={{ cursor: "pointer", accentColor: themeColor, border: "1.5px solid #6c8781" }}
                   />
                   <label
                     className="form-check-label fw-bold"
@@ -241,7 +242,7 @@ const ServiceRequestForm = () => {
                         value={mod.title}
                         checked={selectedModules.includes(mod.title)}
                         onChange={() => handleModuleChange(mod.title)}
-                        style={{ cursor: "pointer", accentColor: themeColor }}
+                        style={{ cursor: "pointer", accentColor: themeColor, border: "1.5px solid #6c8781" }}
                       />
                       <label
                         className="form-check-label"
@@ -294,6 +295,14 @@ const ServiceRequestForm = () => {
               ></textarea>
               <span className="floating-label-2">Message...</span>
             </div>
+          </div>
+          <div className="col-xxl-12 mb-3">
+            <p className="small text-muted mb-0" style={{ fontSize: "12px", lineHeight: 1.5 }}>
+              We only use these details to respond to your request.{" "}
+              <Link href="/privacy-policy" style={{ color: "#0b3937", textDecoration: "underline" }}>
+                Privacy Policy
+              </Link>
+            </p>
           </div>
           <div className="col-xxl-12">
             <div className="postbox__btn-box">

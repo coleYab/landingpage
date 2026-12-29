@@ -50,7 +50,7 @@ function UnsubscribeInner() {
         ) : status === "error" ? (
           <>
             <AlertCircle size={40} className="text-danger mb-3" />
-            <h3 className="fw-bold mb-2">Unsubscribe Issue</h3>
+            <h1 className="h3 fw-bold mb-2" style={{ color: "#0b3937" }}>Unsubscribe Issue</h1>
             <p className="text-muted mb-4">{message}</p>
           </>
         ) : (

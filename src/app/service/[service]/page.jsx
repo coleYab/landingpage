@@ -16,7 +16,7 @@ export async function generateMetadata({ params }) {
   const serviceTitle = serviceObj?.title || service;
 
   return {
-    title: `${serviceTitle} | Axonova Consulting`,
+    title: `${serviceTitle}`,
     description:
       serviceObj?.subtitle ||
       `Expert ${serviceTitle} solutions by Axonova Consulting. Discover practical strategies, governance, and automations that accelerate measurable impact.`,

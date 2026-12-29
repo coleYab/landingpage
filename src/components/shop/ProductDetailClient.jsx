@@ -13,6 +13,7 @@ import { toast } from "react-toastify";
 export default function ProductDetailClient({ product, relatedProducts = SHOP_PRODUCTS }) {
   const [license, setLicense] = useState("individual");
   const [buyingNow, setBuyingNow] = useState(false);
+  const [digitalSupplyConsent, setDigitalSupplyConsent] = useState(false);
   const { addToBasket, registerCatalogProducts } = useAppContext();
 
   useEffect(() => {
@@ -28,6 +29,10 @@ export default function ProductDetailClient({ product, relatedProducts = SHOP_PR
 
   const handleBuyNow = async () => {
     if (buyingNow) return;
+    if (!digitalSupplyConsent) {
+      toast.error("Please tick the confirmation box before buying now.");
+      return;
+    }
     setBuyingNow(true);
 
     trackShopCheckout({
@@ -49,13 +54,13 @@ export default function ProductDetailClient({ product, relatedProducts = SHOP_PR
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           items: [{ slug: product.slug, license, quantity: 1 }],
+          digitalSupplyConsent: true,
         }),
       });
       const data = await res.json();
       if (!res.ok || !data.url) {
         toast.error(
-          data.error ||
-            "Stripe Checkout could not be started. Verify STRIPE_SECRET_KEY."
+          data.error || "Checkout is temporarily unavailable. Please try again shortly."
         );
         setBuyingNow(false);
         return;
@@ -70,10 +75,10 @@ export default function ProductDetailClient({ product, relatedProducts = SHOP_PR
   return (
     <>
       <HeaderThree />
-      <main style={{ paddingTop: "115px", backgroundColor: "#f7faf9" }}>
-        <div className="container py-5">
+      <main style={{ paddingTop: "80px", backgroundColor: "#f7faf9" }}>
+        <div className="container pt-3 pb-5">
           {/* Breadcrumb matching 10-shop-product-detail-and-delivery.jpg */}
-          <div className="small text-muted mb-4">
+          <div className="small text-muted mb-3">
             <Link href="/shop" className="text-decoration-none text-muted">
               Shop
             </Link>{" "}
@@ -256,18 +261,61 @@ export default function ProductDetailClient({ product, relatedProducts = SHOP_PR
                   </div>
                 )}
 
+                <label
+                  className="d-flex align-items-start gap-2 mb-3 small"
+                  style={{
+                    color: "#3d5551",
+                    fontSize: "12.5px",
+                    lineHeight: 1.5,
+                    cursor: "pointer",
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={digitalSupplyConsent}
+                    onChange={(e) => setDigitalSupplyConsent(e.target.checked)}
+                    style={{
+                      marginTop: "3px",
+                      accentColor: "#0b3937",
+                      flexShrink: 0,
+                      cursor: "pointer",
+                    }}
+                  />
+                  <span>
+                    I want immediate access to my download and agree to the{" "}
+                    <Link href="/terms" className="text-decoration-underline" style={{ color: "#0b3937" }}>
+                      Terms
+                    </Link>{" "}
+                    &amp;{" "}
+                    <Link href="/privacy-policy" className="text-decoration-underline" style={{ color: "#0b3937" }}>
+                      Privacy Policy
+                    </Link>
+                    {" "}(14-day cancellation ends once downloaded, except for faulty files).
+                  </span>
+                </label>
+
                 <div className="d-flex flex-column flex-sm-row gap-3 mb-3">
                   <button
                     type="button"
                     onClick={handleBuyNow}
-                    disabled={buyingNow}
+                    disabled={buyingNow || !digitalSupplyConsent}
                     className="btn fw-bold flex-grow-1 py-3 d-inline-flex align-items-center justify-content-center gap-2"
-                    style={{
-                      backgroundColor: "#a9fa60",
-                      color: "#0b3937",
-                      borderRadius: "10px",
-                      fontSize: "15.5px",
-                    }}
+                    style={
+                      !digitalSupplyConsent
+                        ? {
+                            backgroundColor: "#dce7e4",
+                            color: "#6b807b",
+                            borderRadius: "10px",
+                            fontSize: "15.5px",
+                            cursor: "not-allowed",
+                          }
+                        : {
+                            backgroundColor: "#a9fa60",
+                            color: "#0b3937",
+                            borderRadius: "10px",
+                            fontSize: "15.5px",
+                          }
+                    }
                   >
                     {buyingNow
                       ? "Redirecting to Stripe..."
@@ -289,17 +337,9 @@ export default function ProductDetailClient({ product, relatedProducts = SHOP_PR
                   </button>
                 </div>
 
-                <div className="small text-muted d-flex flex-wrap align-items-center gap-3">
+                <div className="small text-muted d-flex flex-wrap align-items-center gap-2">
                   <span>
-                    <Lock size={13} className="me-1" /> Powered by Stripe (Cards, Apple Pay, Google Pay)
-                  </span>
-                  <span>&bull;</span>
-                  <span>
-                    Non-refundable instant digital supply (see{" "}
-                    <Link href="/terms" className="text-decoration-underline" style={{ color: "#0b3937" }}>
-                      Terms
-                    </Link>
-                    )
+                    <Lock size={13} className="me-1" /> Secure checkout via Stripe (Cards, Apple Pay, Google Pay)
                   </span>
                 </div>
               </div>

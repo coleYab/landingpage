@@ -304,6 +304,10 @@ export async function sendLeadMagnetWelcomeEmail({
     from: getFromEmail(),
     to: email,
     subject: "Welcome! Here is your Free Starter HR AI Prompt Pack",
+    headers: {
+      "List-Unsubscribe": `<${unsubscribeUrl}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    },
     html,
   });
 

@@ -15,7 +15,7 @@ function BookSuccessInner() {
 
   useEffect(() => {
     if (!sessionId) {
-      setError("Missing booking session ID.");
+      setError("We couldn't find a booking reference in this link. Please check your confirmation email.");
       setLoading(false);
       return;
     }
@@ -37,7 +37,7 @@ function BookSuccessInner() {
         ) : error ? (
           <>
             <AlertCircle size={42} className="text-danger mb-3" />
-            <h3 className="fw-bold mb-2">Booking Verification Failed</h3>
+            <h1 className="h3 fw-bold mb-2" style={{ color: "#0b3937" }}>Booking Verification Failed</h1>
             <p className="text-muted mb-4">{error}</p>
             <Link href="/book" className="btn rounded-pill px-4 fw-bold" style={{ backgroundColor: "#a9fa60", color: "#0b3937" }}>
               Return to Booking Page

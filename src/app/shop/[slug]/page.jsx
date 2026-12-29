@@ -8,10 +8,10 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) {
-    return { title: "Product Not Found | Axonova Digital Shop" };
+    return { title: "Product Not Found" };
   }
   return {
-    title: `${product.title} | Axonova Digital Shop`,
+    title: product.title,
     description: product.shortDescription,
     alternates: {
       canonical: `https://axonovaconsulting.co.uk/shop/${product.slug}`,

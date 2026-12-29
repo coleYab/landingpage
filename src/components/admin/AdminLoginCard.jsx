@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, ShieldCheck } from "lucide-re
 import logo from "@/assets/img/logo/logo-white.png";
 
 export default function AdminLoginCard({ configured = true, onSuccess }) {
-  const [email, setEmail] = useState("admin@axonovaconsulting.co.uk");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -102,9 +102,8 @@ export default function AdminLoginCard({ configured = true, onSuccess }) {
                 color: "#6b4c00",
               }}
             >
-              Admin credentials are not configured yet. Add{" "}
-              <code>ADMIN_EMAIL</code>, <code>ADMIN_PASSWORD</code>, and{" "}
-              <code>ADMIN_SESSION_SECRET</code> to <code>.env.local</code>.
+              Admin sign-in is temporarily unavailable. Please contact the site
+              administrator.
             </div>
           )}
 
@@ -138,7 +137,7 @@ export default function AdminLoginCard({ configured = true, onSuccess }) {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@axonovaconsulting.co.uk"
+                placeholder="Enter admin email"
                 className="form-control"
                 style={{
                   borderRadius: "10px",

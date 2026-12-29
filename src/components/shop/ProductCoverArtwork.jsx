@@ -70,7 +70,10 @@ export default function ProductCoverArtwork({ product, compact = false }) {
         </span>
       </div>
 
-      <div className="position-relative z-1" style={{ maxWidth: "85%" }}>
+      <div
+        className="position-relative z-1"
+        style={{ maxWidth: compact ? "85%" : "80%", paddingRight: "8px" }}
+      >
         <div
           className="fw-bold text-uppercase mb-1"
           style={{
@@ -84,8 +87,9 @@ export default function ProductCoverArtwork({ product, compact = false }) {
         <div
           className="fw-bold"
           style={{
-            fontSize: compact ? "14px" : "19px",
+            fontSize: compact ? "13.5px" : "17.5px",
             lineHeight: 1.25,
+            overflowWrap: "break-word",
           }}
         >
           {product.title}

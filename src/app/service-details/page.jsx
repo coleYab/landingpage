@@ -3,8 +3,8 @@ import ServiceDetails from "@/components/service-details";
 
 export const metadata = {
   title: {
-    default: "Practical AI Consulting Services & Training | Axonova",
-    template: "Service Details | Axonova AI Services",
+    default: "Practical AI Consulting Services & Training",
+    template: "Service Details | AI Services",
   },
 
   description:

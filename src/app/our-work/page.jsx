@@ -1,7 +1,7 @@
 import OurWorkClient from "@/components/our-work/OurWorkClient";
 
 export const metadata = {
-  title: "Our Work & Client Impact | Axonova Consulting",
+  title: "Our Work & Client Impact",
   description:
     "Explore measurable AI outcomes across UK FinTech, Financial Advisory, Professional Services, and Healthcare — including 2+ hours saved daily per employee.",
   alternates: {

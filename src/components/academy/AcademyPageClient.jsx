@@ -977,12 +977,12 @@ export default function AcademyPageClient({ initialCourses = ACADEMY_COURSES }) 
 
         <style jsx>{`
           .academy-hero {
-            padding-top: 96px;
+            padding-top: 108px;
             padding-bottom: 56px;
           }
           @media (min-width: 992px) {
             .academy-hero {
-              padding-top: 124px;
+              padding-top: 132px;
               padding-bottom: 84px;
             }
           }

@@ -209,6 +209,29 @@ export const ASSESSMENT_RECOMMENDATIONS = {
   },
 };
 
+export const PILLAR_RECOMMENDATIONS = {
+  "Strategic Alignment": {
+    recommendedAcademySlug: "executive-ai-strategy-and-governance",
+    recommendedShopSlug: "hrbp-strategic-ai-advisory-toolkit",
+  },
+  "Technology & Data": {
+    recommendedAcademySlug: "executive-ai-strategy-and-governance",
+    recommendedShopSlug: "enterprise-ai-risk-management-framework",
+  },
+  "Culture & Change": {
+    recommendedAcademySlug: "ai-foundations-for-business-teams",
+    recommendedShopSlug: "practical-ai-for-uk-people-leaders-book",
+  },
+  "Skills & Capability": {
+    recommendedAcademySlug: "applied-ai-for-hr-people-ops",
+    recommendedShopSlug: "hr-hrbp-ai-prompt-library",
+  },
+  "Process Readiness": {
+    recommendedAcademySlug: "no-code-ai-workflow-automations",
+    recommendedShopSlug: "talent-acquisition-ai-playbook",
+  },
+};
+
 export function computeAssessmentBreakdown(answers = {}) {
   const pillarScores = ASSESSMENT_PILLARS.map((pillarName) => {
     const qs = ASSESSMENT_QUESTIONS.filter((q) => q.section === pillarName);
@@ -231,10 +254,18 @@ export function computeAssessmentBreakdown(answers = {}) {
     (a, b) => a.percentage - b.percentage
   )[0];
 
+  const pillarMatch = PILLAR_RECOMMENDATIONS[weakestPillar?.name] || {};
+  const recommendedAcademySlug =
+    pillarMatch.recommendedAcademySlug || recommendation.recommendedAcademySlug;
+  const recommendedShopSlug =
+    pillarMatch.recommendedShopSlug || recommendation.recommendedShopSlug;
+
   return {
     totalScore,
     pillarScores,
     recommendation,
     weakestPillar,
+    recommendedAcademySlug,
+    recommendedShopSlug,
   };
 }

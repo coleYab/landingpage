@@ -2,9 +2,9 @@ import HeaderThree from "@/layout/headers/header-3";
 import FooterThree from "@/layout/footers/footer-3";
 
 export const metadata = {
-  title: "Terms & Conditions | Axonova Consulting",
+  title: "Terms & Conditions",
   description:
-    "Terms of business for Axonova Consulting advisory, 1:1 coaching, Axonova AI Academy of London courses, and instant-download Digital Shop resources.",
+    "Terms of business for Axonova Consulting advisory, 1:1 coaching, Axonova AI Academy of London courses, and instant-download Digital Shop resources (UK & EU compliant).",
   alternates: { canonical: "https://axonovaconsulting.co.uk/terms" },
 };
 
@@ -12,25 +12,30 @@ export default function TermsPage() {
   return (
     <>
       <HeaderThree />
-      <main style={{ paddingTop: "120px", backgroundColor: "#ffffff" }}>
-        <div className="container py-5" style={{ maxWidth: "860px" }}>
+      <main style={{ paddingTop: "80px", backgroundColor: "#ffffff" }}>
+        <div className="container pt-3 pb-5" style={{ maxWidth: "860px" }}>
           <h1 className="fw-bold mb-2" style={{ color: "#0b3937" }}>
             Terms &amp; Conditions
           </h1>
           <p className="text-muted small mb-4">
-            Effective December 2026 &bull; Governed by the Laws of England and Wales
+            Effective December 2026 &bull; Axonova Consulting Ltd (England &amp; Wales)
           </p>
 
           <section className="mb-4">
             <h2 className="h5 fw-bold" style={{ color: "#0b3937" }}>
-              1. Digital Resource Shop &amp; Instant Downloads (UK Consumer Contracts Regulations)
+              1. Digital Resource Shop &amp; Instant Downloads (UK &amp; EU Consumer Rights)
             </h2>
             <p className="text-secondary">
               All Digital Shop products (Prompt Libraries, Toolkits, Playbooks, Handbooks, Books,
-              and Frameworks) are supplied digitally for immediate download. By completing Stripe
-              Checkout and requesting immediate download access, you consent to immediate supply
-              and acknowledge that statutory 14-day cancellation rights do not apply once digital
-              download delivery begins, except where a file is defective.
+              and Frameworks) are priced in GBP and supplied digitally for immediate download. Under
+              UK and EU consumer law, by confirming immediate delivery at checkout, you request
+              instant access and acknowledge that the statutory 14-day right to cancel ends once
+              download begins. Your statutory rights for faulty or misdescribed digital content are
+              always protected.
+            </p>
+            <p className="text-secondary mb-0">
+              UK / EU VAT and B2B Tax ID fields are collected securely at Stripe Checkout along with
+              your billing address to determine the applicable tax treatment and issue VAT receipts.
             </p>
           </section>
 
@@ -60,19 +65,31 @@ export default function TermsPage() {
             </h2>
             <p className="text-secondary">
               Paid Executive AI Strategy Consultations and 1:1 Personalised Coaching sessions may be
-              rescheduled once with at least 24 hours&rsquo; notice prior to the scheduled Europe/London
-              slot.
+              rescheduled once with at least 24 hours&rsquo; notice prior to the scheduled
+              Europe/London slot.
+            </p>
+          </section>
+
+          <section className="mb-4">
+            <h2 className="h5 fw-bold" style={{ color: "#0b3937" }}>
+              4. Axonova AI Academy of London (Thinkific)
+            </h2>
+            <p className="text-secondary">
+              Online courses, live webinars, and Academy memberships listed on our Academy page are
+              delivered and billed through our dedicated online Academy platform (including
+              Thinkific at <strong style={{ color: "#0b3937" }}>academy.axonovaconsulting.co.uk</strong>).
             </p>
           </section>
 
           <section>
             <h2 className="h5 fw-bold" style={{ color: "#0b3937" }}>
-              4. Axonova AI Academy of London (Thinkific)
+              5. Governing Law &amp; Mandatory Consumer Protections
             </h2>
-            <p className="text-secondary">
-              Online courses, live webinars, and Academy memberships listed on{" "}
-              <code>/academy</code> are delivered and billed directly through Thinkific at{" "}
-              <code>academy.axonovaconsulting.co.uk</code>.
+            <p className="text-secondary mb-0">
+              These Terms are governed by the laws of England and Wales. If you purchase as a
+              consumer residing in the United Kingdom or the European Union / EEA, nothing in these
+              Terms removes any mandatory consumer protection rights that apply in your country of
+              habitual residence.
             </p>
           </section>
         </div>

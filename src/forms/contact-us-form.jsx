@@ -1,5 +1,5 @@
 import React from "react";
-import NiceSelect from "../ui/nice-select";
+import Link from "next/link";
 import { toast } from "react-toastify";
 
 const ContactUsForm = () => {
@@ -73,6 +73,14 @@ const ContactUsForm = () => {
               ></textarea>
               <span className="floating-label-2">Message...</span>
             </div>
+          </div>
+          <div className="col-xxl-12 mb-3">
+            <p className="small text-muted mb-0" style={{ fontSize: "12px", lineHeight: 1.5 }}>
+              We only use these details to reply to your enquiry.{" "}
+              <Link href="/privacy-policy" style={{ color: "#0b3937", textDecoration: "underline" }}>
+                Privacy Policy
+              </Link>
+            </p>
           </div>
           <div className="col-xxl-12">
             <div className="postbox__btn-box">

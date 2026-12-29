@@ -1,7 +1,7 @@
 import AssessmentClient from "@/components/assessment/AssessmentClient";
 
 export const metadata = {
-  title: "AI Readiness Assessment | 5-Pillar Diagnostic | Axonova Consulting",
+  title: "AI Readiness Assessment | 5-Pillar Diagnostic",
   description:
     "Assess your organisation's AI readiness across Strategy, Technology & Data, Culture, Skills, and Process. Receive a 5-pillar score, PDF summary, and tailored next steps.",
   alternates: {

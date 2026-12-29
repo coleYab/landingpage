@@ -29,8 +29,8 @@ export default function ResourcesClient({ articles }) {
   return (
     <>
       <HeaderThree />
-      <main style={{ paddingTop: "115px", backgroundColor: "#f7faf9", minHeight: "100vh" }}>
-        <div className="container py-5">
+      <main style={{ paddingTop: "80px", backgroundColor: "#f7faf9", minHeight: "100vh" }}>
+        <div className="container pt-3 pb-5">
           {/* Header & Topic Filters matching 04-resources-and-assessment.jpg */}
           <div className="row align-items-end g-3 mb-4">
             <div className="col-lg-8">
@@ -126,7 +126,10 @@ export default function ResourcesClient({ articles }) {
 
           {/* Articles Grid */}
           <div className="row g-4 mb-5">
-            {filtered.map((article) => (
+            {(selectedTopic === "All" && !searchQuery && featured
+              ? filtered.filter((a) => a.slug !== featured.slug)
+              : filtered
+            ).map((article) => (
               <div key={article.slug} className="col-md-6">
                 <Link href={`/resources/${article.slug}`} className="text-decoration-none d-block h-100">
                   <article

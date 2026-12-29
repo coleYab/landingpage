@@ -3,8 +3,12 @@ import { unsubscribeByToken } from "@/lib/persistence";
 
 export async function POST(request) {
   try {
-    const body = await request.json();
-    const token = (body?.token || "").trim();
+    const { searchParams } = new URL(request.url);
+    let token = (searchParams.get("token") || "").trim();
+    if (!token) {
+      const body = await request.json().catch(() => ({}));
+      token = (body?.token || "").trim();
+    }
     if (!token) {
       return NextResponse.json(
         { success: false, error: "Unsubscribe token is missing." },

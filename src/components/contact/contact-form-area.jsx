@@ -55,12 +55,6 @@ const ContactFormArea = () => {
           <div className="col-xl-5 col-lg-6 d-flex justify-content-center justify-content-lg-start">
             <div className="contact-form-left pe-xl-5 pe-lg-4 text-center text-lg-start">
               <div className="contact-form-section-box pb-3 pb-lg-4">
-                <h5
-                  className="inner-section-subtitle"
-                  style={{ color: "#0b3937", letterSpacing: "0.2em" }}
-                >
-                  {sub_title}
-                </h5>
                 <h4
                   className="tp-section-title pb-10"
                   style={{ color: "#0b3937" }}

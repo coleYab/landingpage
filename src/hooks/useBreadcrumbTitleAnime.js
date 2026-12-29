@@ -1,24 +1,15 @@
-import {gsap} from 'gsap';
-import { useRef } from 'react';
-import { useGSAP } from '@gsap/react';
+import { gsap } from "gsap";
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
 
 const useBreadcrumbTitleAnime = () => {
-  const animeRef = useRef(null)
+  const animeRef = useRef(null);
   useGSAP(() => {
-    gsap.timeline({ default: { ease: "SlowMo.easeOut" } });
-    gsap.to(animeRef.current, {
-      x: "0px",
-      duration: 1,
-      opacity: 1,
-      stagger: 0.3,
-      delay: 0.5,
-      scrollTrigger:{
-        trigger:animeRef.current
-      }
-    });
+    if (!animeRef.current) return;
+    gsap.set(animeRef.current, { opacity: 1, x: "0px" });
   });
 
-  return {animeRef}
+  return { animeRef };
 };
 
 export default useBreadcrumbTitleAnime;

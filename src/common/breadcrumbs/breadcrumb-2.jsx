@@ -11,11 +11,18 @@ import shape_3 from "@/assets/img/breadcrumb/service.png";
 import shape_4 from "@/assets/img/breadcrumb/breadcrumb-sub-1.png";
 import { ChevronRight } from "lucide-react";
 
-const BreadcrumbTwo = ({ title, innertitle, team_details, career_details }) => {
+const BreadcrumbTwo = ({
+  title,
+  innertitle,
+  team_details,
+  career_details,
+  asHeading = "h1",
+}) => {
   const { animeRef } = useBreadcrumbTitleAnime();
   let subtitleRef = useRef(null);
 
   useTitleAnimation(subtitleRef);
+  const HeadingTag = asHeading;
   return (
     <>
       <div
@@ -27,22 +34,22 @@ const BreadcrumbTwo = ({ title, innertitle, team_details, career_details }) => {
         }}
       >
         <div className="breadcrumb__shape-1">
-          <Image src={shape_1} alt="theme-pure" />
+          <Image src={shape_1} alt="" />
         </div>
         <div className="breadcrumb__shape-2">
-          <Image src={shape_2} alt="theme-pure" />
+          <Image src={shape_2} alt="" />
         </div>
         <div className="container">
           <div className="row">
             <div className="col-xl-8 col-lg-7">
               <div className="breadcrumb__content">
-                <h3
+                <HeadingTag
                   ref={animeRef}
                   className="breadcrumb__title tp-char-animation anime_text"
-                  style={{ color: "#a9fa60" }}
+                  style={{ color: "#a9fa60", opacity: 1 }}
                 >
                   {title}
-                </h3>
+                </HeadingTag>
                 <div
                   ref={subtitleRef}
                   className="breadcrumb__list tp-title-anim tp__title_anime"

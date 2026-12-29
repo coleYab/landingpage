@@ -79,6 +79,24 @@ function ConfirmInner() {
               </Link>
             </div>
           </>
+        ) : !token ? (
+          <>
+            <AlertCircle size={46} className="text-danger mb-3" />
+            <h1 className="h3 fw-bold mb-2" style={{ color: "#0b3937" }}>
+              Confirmation Link Incomplete
+            </h1>
+            <p className="text-muted mb-4">
+              We couldn&rsquo;t verify this subscription link. Please use the link sent
+              to your email inbox or subscribe again on our Resources page.
+            </p>
+            <Link
+              href="/resources"
+              className="btn btn-lg fw-bold rounded-pill px-4"
+              style={{ backgroundColor: "#0b3937", color: "#a9fa60" }}
+            >
+              Go to Resources &rarr;
+            </Link>
+          </>
         ) : (
           <>
             <MailCheck size={46} style={{ color: "#0b3937" }} className="mb-3" />
@@ -86,9 +104,8 @@ function ConfirmInner() {
               Confirm Your Email Subscription
             </h1>
             <p className="text-muted mb-4">
-              Under UK GDPR &amp; PECR double opt-in rules, click below to verify your
-              subscription to the Axonova Practical AI Briefing and unlock your free
-              Starter HR Prompt Pack.
+              Click below to confirm your email address and unlock your free Starter HR
+              Prompt Pack.
             </p>
             {error && (
               <div className="alert alert-danger d-flex align-items-center gap-2 text-start mb-4">
@@ -99,7 +116,7 @@ function ConfirmInner() {
             <button
               type="button"
               onClick={handleConfirm}
-              disabled={confirming || !token}
+              disabled={confirming}
               className="btn btn-lg fw-bold rounded-pill px-5"
               style={{ backgroundColor: "#a9fa60", color: "#0b3937" }}
             >
