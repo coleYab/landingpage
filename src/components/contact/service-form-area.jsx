@@ -6,7 +6,6 @@ import img from "../../../public/assets/img/start/newservice.jpeg";
 import Link from "next/link";
 import React from "react";
 const contact_content = {
-  sub_title: "LET'S GET STARTED",
   tilte: (
     <>
       Ready to <br /> work together?
@@ -20,7 +19,7 @@ const contact_content = {
     </>
   ),
 };
-const { sub_title, tilte, info } = contact_content;
+const { tilte, info } = contact_content;
 
 const RequestServiceArea = () => {
   return (
@@ -31,14 +30,6 @@ const RequestServiceArea = () => {
             <div className="col-xl-5 col-lg-6">
               <div className="contact-form-left">
                 <div className="contact-form-section-box pb-0">
-                  <h5
-                    className="inner-section-subtitle"
-                    style={{
-                      color: "#0b3937",
-                    }}
-                  >
-                    {sub_title}
-                  </h5>
                   <h4 className="tp-section-title pb-10">{tilte}</h4>
                   <p>{info}</p>
                   <div className="mt-3 mb-4">

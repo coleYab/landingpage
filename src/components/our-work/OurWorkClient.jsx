@@ -51,6 +51,7 @@ export default function OurWorkClient() {
                 style={{
                   color: "#ffffff",
                   fontSize: "clamp(2rem, 4vw, 3rem)",
+                  textWrap: "balance",
                 }}
               >
                 Measurable AI Transformation. Real Client Outcomes.
@@ -146,8 +147,17 @@ export default function OurWorkClient() {
         <section className="py-5" style={{ backgroundColor: "#f7faf9" }}>
           <div className="container py-3">
             <div className="row g-4">
-              {filteredCases.map((cs) => (
-                <div key={cs.slug} className="col-lg-6">
+              {filteredCases.map((cs, idx) => (
+                <div
+                  key={cs.slug}
+                  className={
+                    selectedSector === "All Sectors" &&
+                    filteredCases.length === 5 &&
+                    idx === 0
+                      ? "col-12"
+                      : "col-lg-6"
+                  }
+                >
                   <div
                     className="card h-100 border-0 shadow-sm p-4 d-flex flex-column justify-content-between"
                     style={{ borderRadius: "18px", backgroundColor: "#ffffff" }}
@@ -237,7 +247,7 @@ export default function OurWorkClient() {
                           key={idx}
                           size={16}
                           fill="#a9fa60"
-                          color="#6aa832"
+                          color="#3f7a18"
                         />
                       ))}
                     </div>

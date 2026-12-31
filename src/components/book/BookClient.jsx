@@ -30,11 +30,28 @@ function toIsoDateLocal(d) {
   return `${y}-${m}-${day}`;
 }
 
+// England & Wales bank holidays (2027) so non-working days cannot be booked
+const UK_BANK_HOLIDAYS = new Set([
+  "2027-01-01", // New Year's Day
+  "2027-03-26", // Good Friday
+  "2027-03-29", // Easter Monday
+  "2027-05-03", // Early May bank holiday
+  "2027-05-31", // Spring bank holiday
+  "2027-08-30", // Summer bank holiday
+  "2027-12-27", // Christmas Day (substitute)
+  "2027-12-28", // Boxing Day (substitute)
+]);
+
+function isNonWorkingDay(d) {
+  const dow = d.getDay();
+  return dow === 0 || dow === 6 || UK_BANK_HOLIDAYS.has(toIsoDateLocal(d));
+}
+
 function getFirstBookableDate() {
   const d = new Date();
   d.setHours(12, 0, 0, 0);
   d.setDate(d.getDate() + 1); // Start from tomorrow
-  while (d.getDay() === 0 || d.getDay() === 6) {
+  while (isNonWorkingDay(d)) {
     d.setDate(d.getDate() + 1);
   }
   return d;
@@ -58,11 +75,13 @@ function buildMonthGrid(year, month, minBookableIso) {
     const iso = toIsoDateLocal(dateObj);
     const dow = dateObj.getDay();
     const isWeekend = dow === 0 || dow === 6;
+    const isBankHoliday = UK_BANK_HOLIDAYS.has(iso);
     const isBeforeMin = iso < minBookableIso;
     cells.push({
       day,
       iso,
       isWeekend,
+      isBankHoliday,
       isBeforeMin,
     });
   }
@@ -338,6 +357,55 @@ export default function BookClient({ initialBookedSlots = {} }) {
                       );
                     })}
                   </div>
+
+                  {/* Session Details Panel */}
+                  <div
+                    className="rounded-3 p-3 mb-3"
+                    style={{
+                      backgroundColor: "rgba(255,255,255,0.05)",
+                      border: "1px solid rgba(255,255,255,0.12)",
+                    }}
+                  >
+                    <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
+                      <span
+                        className="text-uppercase fw-bold"
+                        style={{
+                          fontSize: "11px",
+                          letterSpacing: "0.06em",
+                          color: "#a9fa60",
+                        }}
+                      >
+                        What We Cover
+                      </span>
+                      <span
+                        className="badge rounded-pill px-2 py-1"
+                        style={{
+                          backgroundColor: "rgba(169,250,96,0.14)",
+                          color: "#d9f6c2",
+                          fontSize: "11px",
+                          fontWeight: 600,
+                        }}
+                      >
+                        {selectedSession.badge}
+                      </span>
+                    </div>
+                    <p
+                      className="mb-2"
+                      style={{ fontSize: "13px", lineHeight: 1.55, color: "#e3f2ee" }}
+                    >
+                      {selectedSession.description}
+                    </p>
+                    <div className="d-flex flex-column gap-1" style={{ fontSize: "12px", color: "#cfe5df" }}>
+                      <div className="d-flex align-items-center gap-2">
+                        <CheckCircle2 size={13} style={{ color: "#a9fa60", flexShrink: 0 }} />
+                        <span>Live Q&amp;A around your team&apos;s workflows &amp; goals</span>
+                      </div>
+                      <div className="d-flex align-items-center gap-2">
+                        <CheckCircle2 size={13} style={{ color: "#a9fa60", flexShrink: 0 }} />
+                        <span>Clear next steps &amp; practical recommendations</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 <div
@@ -520,13 +588,13 @@ export default function BookClient({ initialBookedSlots = {} }) {
                           const lockedCount = (bookedSlots[cell.iso] || []).length;
                           const isDayFull = lockedCount >= LONDON_TIME_SLOTS.length;
                           const isDisabled =
-                            cell.isWeekend || cell.isBeforeMin || isDayFull;
+                            cell.isWeekend || cell.isBankHoliday || cell.isBeforeMin || isDayFull;
                           const active = selectedDateIso === cell.iso && !isDisabled;
 
                           let textColor = "#13292b";
                           if (active) {
                             textColor = "#ffffff";
-                          } else if (cell.isWeekend || isDayFull) {
+                          } else if (cell.isWeekend || cell.isBankHoliday || isDayFull) {
                             textColor = "#a3b1ae";
                           } else if (cell.isBeforeMin) {
                             textColor = "#89a896";
@@ -540,10 +608,12 @@ export default function BookClient({ initialBookedSlots = {} }) {
                               <button
                                 type="button"
                                 disabled={isDisabled}
-                                aria-label={cell.iso}
+                                aria-label={cell.isBankHoliday ? `${cell.iso} (UK Bank Holiday)` : cell.iso}
                                 aria-pressed={active}
                                 title={
-                                  isDayFull
+                                  cell.isBankHoliday
+                                    ? "UK Bank Holiday"
+                                    : isDayFull
                                     ? "All slots booked"
                                     : cell.isWeekend
                                     ? "Weekend unavailable"
@@ -554,8 +624,6 @@ export default function BookClient({ initialBookedSlots = {} }) {
                                 onClick={() => setSelectedDateIso(cell.iso)}
                                 className="book-cal-day d-inline-flex flex-column align-items-center justify-content-center border-0 position-relative"
                                 style={{
-                                  width: "32px",
-                                  height: "32px",
                                   borderRadius: "50%",
                                   fontSize: "13px",
                                   fontWeight: active ? 700 : 500,
@@ -576,7 +644,7 @@ export default function BookClient({ initialBookedSlots = {} }) {
                                       borderRadius: "50%",
                                       backgroundColor: "#63a329",
                                       position: "absolute",
-                                      bottom: "3px",
+                                      bottom: "4px",
                                     }}
                                   />
                                 )}
@@ -584,6 +652,12 @@ export default function BookClient({ initialBookedSlots = {} }) {
                             </div>
                           );
                         })}
+                      </div>
+                      <div
+                        className="mt-2 px-1"
+                        style={{ fontSize: "11px", color: "#58706b" }}
+                      >
+                        Weekends &amp; UK bank holidays are unavailable.
                       </div>
                     </div>
 
@@ -599,9 +673,10 @@ export default function BookClient({ initialBookedSlots = {} }) {
                           day: "numeric",
                           month: "short",
                         })}{" "}
-                        (GMT / BST &mdash; Europe/London)
+                        <span className="d-none d-sm-inline">(GMT / BST &mdash; Europe/London)</span>
+                        <span className="d-inline d-sm-none">(London)</span>
                       </label>
-                      <div className="d-flex flex-wrap gap-2">
+                      <div className="book-time-grid">
                         {LONDON_TIME_SLOTS.map((slot) => {
                           const isLocked = lockedTimesForSelectedDate.includes(slot);
                           const active = !isLocked && selectedTime === slot;
@@ -615,7 +690,7 @@ export default function BookClient({ initialBookedSlots = {} }) {
                               onClick={() => {
                                 if (!isLocked) setSelectedTime(slot);
                               }}
-                              className="btn btn-sm rounded-pill px-3 py-1 fw-semibold d-inline-flex align-items-center gap-1"
+                              className="book-time-slot btn btn-sm rounded-pill px-3 py-1 fw-semibold d-inline-flex align-items-center justify-content-center gap-1"
                               style={{
                                 fontSize: "13px",
                                 ...(isLocked
@@ -701,7 +776,7 @@ export default function BookClient({ initialBookedSlots = {} }) {
                           type="text"
                           value={organisationTopic}
                           onChange={(e) => setOrganisationTopic(e.target.value)}
-                          placeholder="e.g., UK FinTech, AI governance & HR team training"
+                          placeholder="e.g., HR AI governance & training"
                           className="form-control form-control-sm"
                           style={{ padding: "8px 11px", fontSize: "13.5px" }}
                         />
@@ -737,7 +812,7 @@ export default function BookClient({ initialBookedSlots = {} }) {
                       {submitting
                         ? "Processing..."
                         : selectedSession.priceGbp > 0
-                        ? `Confirm Appointment & Pay £${selectedSession.priceGbp} Securely`
+                        ? `Confirm & Pay £${selectedSession.priceGbp}`
                         : "Confirm Free Discovery Call"}
                       <ArrowRight size={16} />
                     </button>
@@ -749,10 +824,27 @@ export default function BookClient({ initialBookedSlots = {} }) {
         </div>
       <style jsx>{`
         .book-cal-day {
+          width: 38px;
+          height: 38px;
           background-color: transparent;
         }
         .book-cal-day:not(:disabled):hover {
           background-color: #eaf3f0;
+        }
+        .book-time-grid {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        .book-time-slot {
+          min-height: 36px;
+          flex: 0 0 auto;
+        }
+        @media (max-width: 575.98px) {
+          .book-time-slot {
+            flex: 1 1 30%;
+            min-width: 0;
+          }
         }
       `}</style>
       </main>

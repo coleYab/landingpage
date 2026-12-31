@@ -16,7 +16,7 @@ const footer_content = {
     {
       id: 1,
       cls_1: "col-xl-2 col-lg-2",
-      cls_2: "footer-col-3-2",
+      cls_2: "ps-xl-3",
       title: "Platform",
       links: [
         { name: "AI Academy", link: "/academy" },
@@ -30,7 +30,7 @@ const footer_content = {
     {
       id: 2,
       cls_1: "col-xl-2 col-lg-2",
-      cls_2: "footer-col-3-3",
+      cls_2: "ps-xl-2",
       title: "Services & Info",
       links: [
         { name: "About Us", link: "/about" },
@@ -114,22 +114,22 @@ const FooterThree = () => {
                       <ul>
                         <li>
                           <span>
-                            <PhoneIcon size={16} style={{ color: "#a9fa60" }} />
+                            <PhoneIcon size={15} style={{ color: "#a9fa60" }} />
                           </span>
                           <Link
                             className="first-child"
                             href={`tel:${phone.replace(/\s+/g, "")}`}
-                            style={{ color: "#a9fa60" }}
+                            style={{ color: "#a9fa60", fontSize: "13.5px", whiteSpace: "nowrap" }}
                           >
                             {phone}
                           </Link>
                         </li>
                         <li>
                           <span>
-                            <MailIcon size={16} style={{ color: "#a9fa60" }} />
+                            <MailIcon size={15} style={{ color: "#a9fa60" }} />
                           </span>
                           <Link
-                            style={{ color: "#a9fa60" }}
+                            style={{ color: "#a9fa60", fontSize: "13.5px", whiteSpace: "nowrap" }}
                             href={`mailto:${email}`}
                           >
                             {email}

@@ -121,7 +121,7 @@ export default function ProductDetailClient({ product, relatedProducts = SHOP_PR
                         <li key={idx} className="d-flex align-items-start gap-2 small text-dark">
                           <CheckCircle2
                             size={16}
-                            style={{ color: "#6aa832", flexShrink: 0, marginTop: "2px" }}
+                            style={{ color: "#3f7a18", flexShrink: 0, marginTop: "2px" }}
                           />
                           <span>{item}</span>
                         </li>
@@ -200,7 +200,7 @@ export default function ProductDetailClient({ product, relatedProducts = SHOP_PR
                     <CheckCircle2
                       size={22}
                       style={{
-                        color: license === "individual" ? "#6aa832" : "#cfdcd8",
+                        color: license === "individual" ? "#3f7a18" : "#cfdcd8",
                       }}
                     />
                   </div>
@@ -233,7 +233,7 @@ export default function ProductDetailClient({ product, relatedProducts = SHOP_PR
                     <CheckCircle2
                       size={22}
                       style={{
-                        color: license === "team" ? "#6aa832" : "#cfdcd8",
+                        color: license === "team" ? "#3f7a18" : "#cfdcd8",
                       }}
                     />
                   </div>

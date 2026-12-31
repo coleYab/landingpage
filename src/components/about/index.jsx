@@ -12,11 +12,17 @@ const About = () => {
   return (
     <>
       <HeaderThree />
-      <BreadcrumbTwo title="About us" innertitle="About us" />
-      <CompanyArea />
-      <Approaches />
-      <MissionArea />
-      <AboutArea />
+      <main>
+        <BreadcrumbTwo
+          title="About us"
+          innertitle="About us"
+          subtitle="Practical AI consulting, certified training, and safe workflows built in London."
+        />
+        <CompanyArea />
+        <Approaches />
+        <MissionArea />
+        <AboutArea />
+      </main>
       <FooterThree style_contact={true} style_team={true} />
     </>
   );

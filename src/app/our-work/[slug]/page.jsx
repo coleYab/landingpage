@@ -108,7 +108,7 @@ export default async function CaseStudyDetailPage({ params }) {
                       className="p-3 rounded-3 d-flex align-items-start gap-2"
                       style={{ backgroundColor: "#f3f9f6", color: "#0b3937" }}
                     >
-                      <CheckCircle2 size={18} style={{ color: "#6aa832", flexShrink: 0, marginTop: "2px" }} />
+                      <CheckCircle2 size={18} style={{ color: "#3f7a18", flexShrink: 0, marginTop: "2px" }} />
                       <span className="fw-medium">{item}</span>
                     </div>
                   ))}

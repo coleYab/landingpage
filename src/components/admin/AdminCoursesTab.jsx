@@ -276,7 +276,7 @@ export default function AdminCoursesTab({
           className="bg-white rounded-4 p-5 text-center border"
           style={{ borderColor: "#dfe9e5" }}
         >
-          <GraduationCap size={34} style={{ color: "#799690" }} className="mb-3" />
+          <GraduationCap size={34} style={{ color: "#4e6d67" }} className="mb-3" />
           <h5 className="fw-bold mb-1" style={{ color: "#0b3937" }}>
             No Academy Courses Found
           </h5>
@@ -551,8 +551,8 @@ export default function AdminCoursesTab({
                         >
                           <Star
                             size={13}
-                            fill={course.featured ? "#6aa832" : "none"}
-                            color={course.featured ? "#6aa832" : "#0b3937"}
+                            fill={course.featured ? "#3f7a18" : "none"}
+                            color={course.featured ? "#3f7a18" : "#0b3937"}
                           />
                           {course.featured ? "Featured" : "Feature"}
                         </button>

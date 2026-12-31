@@ -130,7 +130,7 @@ export default function ResourcesClient({ articles }) {
               ? filtered.filter((a) => a.slug !== featured.slug)
               : filtered
             ).map((article) => (
-              <div key={article.slug} className="col-md-6">
+              <div key={article.slug} className="col-md-6 col-lg-4">
                 <Link href={`/resources/${article.slug}`} className="text-decoration-none d-block h-100">
                   <article
                     className="card h-100 border-0 shadow-sm overflow-hidden"

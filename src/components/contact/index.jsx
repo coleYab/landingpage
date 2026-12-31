@@ -14,7 +14,11 @@ const Contact = () => {
       <div id="smooth-wrapper">
         <div id="smooth-content">
           <main>
-            <BreadcrumbTwo title="Contact us" innertitle="Contact us" />
+            <BreadcrumbTwo
+              title="Contact us"
+              innertitle="Contact us"
+              subtitle="Questions about training, consulting, or bespoke automations? Reach out to our London team."
+            />
             {/* <OfficeLocation /> */}
             <ContactFormArea />
           </main>

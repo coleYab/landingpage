@@ -128,19 +128,19 @@ export default function CartDrawer() {
   }
 
   if (!isCartOpen) {
+    const showFab = pathname?.startsWith("/shop") || totalCount > 0;
+    if (!showFab) {
+      return null;
+    }
+
     return (
       <button
         type="button"
         onClick={() => setIsCartOpen(true)}
         aria-label={`Open shopping cart (${totalCount} items)`}
         title="Open Cart"
-        className="d-inline-flex align-items-center justify-content-center"
+        className="axonova-cart-fab d-inline-flex align-items-center justify-content-center"
         style={{
-          position: "fixed",
-          right: "24px",
-          bottom: "24px",
-          width: "56px",
-          height: "56px",
           borderRadius: "50%",
           backgroundColor: "#0b3937",
           color: "#a9fa60",

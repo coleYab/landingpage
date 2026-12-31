@@ -300,7 +300,7 @@ export default function AdminProductsTab({
           className="bg-white rounded-4 p-5 text-center border"
           style={{ borderColor: "#dfe9e5" }}
         >
-          <Package size={34} style={{ color: "#799690" }} className="mb-3" />
+          <Package size={34} style={{ color: "#4e6d67" }} className="mb-3" />
           <h5 className="fw-bold mb-1" style={{ color: "#0b3937" }}>
             No Products Match Filter
           </h5>

@@ -151,9 +151,9 @@ const HeroArea = () => {
                 </div>
               </div>
 
-              <div className="row g-4">
+              <div className="row g-3 g-lg-4">
                 {proofCards.map((item) => (
-                  <div key={item.id} className="col-lg-4 col-md-6">
+                  <div key={item.id} className="col-md-4">
                     <div className="glass-card text-center">
                       <div
                         className="h4 fw-bold mb-1"

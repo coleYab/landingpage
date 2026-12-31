@@ -12,7 +12,11 @@ const NewService = () => {
       <div id="smooth-wrapper">
         <div id="smooth-content">
           <main>
-            <BreadcrumbTwo title="Get Started" innertitle="Get Started" />
+            <BreadcrumbTwo
+              title="Get Started"
+              innertitle="Get Started"
+              subtitle="Tell us your goals and preferred service so we can tailor the right AI roadmap for your team."
+            />
             <RequestServiceArea />
           </main>
           <FooterThree style_contact={true} style_team={true} />

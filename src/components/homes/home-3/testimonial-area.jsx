@@ -43,7 +43,7 @@ const TestimonialArea = () => {
                           key={idx}
                           size={15}
                           fill="#a9fa60"
-                          color="#6aa832"
+                          color="#3f7a18"
                         />
                       ))}
                     </div>

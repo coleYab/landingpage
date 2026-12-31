@@ -38,14 +38,13 @@
 // };
 import Link from "next/link";
 import Image from "next/image";
-import React, { useRef } from "react";
+import React from "react";
 
 // icon import
 import icon_1 from "@/assets/img/feature/fea-icon-1.png";
 import icon_2 from "@/assets/img/feature/fea-icon-2.png";
 import icon_3 from "@/assets/img/feature/fea-icon-3.png";
 import feature_bottom_shape from "@/assets/img/feature/fea-bg-shape-1.png";
-import useTitleAnimation from "@/hooks/useTitleAnimation";
 import RightArrow from "@/svg/right-arrow";
 import { Star } from "lucide-react";
 
@@ -118,9 +117,6 @@ const feature_content = {
 const { title, sub_title } = feature_content;
 
 const CompanyArea = () => {
-  let titleRef = useRef(null);
-  useTitleAnimation(titleRef);
-
   return (
     <>
       <div className="tp-feature__area tp-feature__pt-pb pt-100 pb-100 p-relative">
@@ -139,11 +135,13 @@ const CompanyArea = () => {
               data-wow-delay=".2s"
             >
               <div
-                ref={titleRef}
-                className="tp-feature__section-box tp__title_anime text-center mb-55 tp-title-anim"
+                className="tp-feature__section-box text-center mb-55"
+                style={{ opacity: 1 }}
               >
-                <h2 className="tp-section-title">{title}</h2>
-                <p>{sub_title}</p>
+                <h2 className="tp-section-title" style={{ color: "#0b3937", opacity: 1 }}>
+                  {title}
+                </h2>
+                <p style={{ color: "#4e6d67", opacity: 1 }}>{sub_title}</p>
               </div>
             </div>
           </div>

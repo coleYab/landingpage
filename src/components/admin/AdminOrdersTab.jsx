@@ -209,7 +209,7 @@ export default function AdminOrdersTab({
             className="bg-white rounded-4 p-5 text-center border"
             style={{ borderColor: "#dfe9e5" }}
           >
-            <ShoppingBag size={34} style={{ color: "#799690" }} className="mb-3" />
+            <ShoppingBag size={34} style={{ color: "#4e6d67" }} className="mb-3" />
             <h5 className="fw-bold mb-1" style={{ color: "#0b3937" }}>
               No Shop Purchases Found
             </h5>
@@ -610,7 +610,7 @@ export default function AdminOrdersTab({
           className="bg-white rounded-4 p-5 text-center border"
           style={{ borderColor: "#dfe9e5" }}
         >
-          <Calendar size={34} style={{ color: "#799690" }} className="mb-3" />
+          <Calendar size={34} style={{ color: "#4e6d67" }} className="mb-3" />
           <h5 className="fw-bold mb-1" style={{ color: "#0b3937" }}>
             No Bookings Found
           </h5>

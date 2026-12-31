@@ -1,5 +1,4 @@
 import useBreadcrumbTitleAnime from "@/hooks/useBreadcrumbTitleAnime";
-import useCharAnimation from "@/hooks/useCharAnimation";
 import useTitleAnimation from "@/hooks/useTitleAnimation";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,8 +6,6 @@ import React, { useRef } from "react";
 
 import shape_1 from "@/assets/img/breadcrumb/breadcrumb-shape-1.png";
 import shape_2 from "@/assets/img/breadcrumb/breadcrumb-shape-2.png";
-import shape_3 from "@/assets/img/breadcrumb/service.png";
-import shape_4 from "@/assets/img/breadcrumb/breadcrumb-sub-1.png";
 import { ChevronRight } from "lucide-react";
 
 const BreadcrumbTwo = ({
@@ -29,8 +26,9 @@ const BreadcrumbTwo = ({
         className="breadcrumb__area breadcrumb-height p-relative"
         style={{
           backgroundColor: "#0b3937",
-          paddingTop: "160px",
-          paddingBottom: "140px",
+          paddingTop: "110px",
+          paddingBottom: "38px",
+          overflow: "hidden",
         }}
       >
         <div className="breadcrumb__shape-1">

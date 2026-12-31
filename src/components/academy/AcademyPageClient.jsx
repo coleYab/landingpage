@@ -689,32 +689,32 @@ export default function AcademyPageClient({ initialCourses = ACADEMY_COURSES }) 
 
                       <div className="p-4 d-flex flex-column justify-content-between flex-grow-1">
                         <div>
-                          <div className="d-flex align-items-start justify-content-between gap-2 mb-2">
-                            <h4
-                              className="fw-bold mb-0"
-                              style={{
-                                color: "#0b3937",
-                                fontSize: "19px",
-                                lineHeight: 1.28,
-                              }}
-                            >
-                              {course.title}
-                            </h4>
-                            {course.featured && (
+                          {course.featured && (
+                            <div className="mb-2">
                               <span
-                                className="flex-shrink-0 px-2 py-1 rounded-pill fw-bold"
+                                className="d-inline-flex align-items-center px-2 py-1 rounded-pill fw-bold"
                                 style={{
                                   backgroundColor: "#0b3937",
                                   color: "#a9fa60",
-                                  fontSize: "10px",
+                                  fontSize: "10.5px",
                                   letterSpacing: "0.4px",
                                   whiteSpace: "nowrap",
                                 }}
                               >
                                 Popular
                               </span>
-                            )}
-                          </div>
+                            </div>
+                          )}
+                          <h4
+                            className="fw-bold mb-2"
+                            style={{
+                              color: "#0b3937",
+                              fontSize: "19px",
+                              lineHeight: 1.28,
+                            }}
+                          >
+                            {course.title}
+                          </h4>
 
                           <p
                             className="text-muted mb-3"

@@ -357,11 +357,9 @@ const ServiceDetailsArea = ({ initialTab }) => {
 
   const renderOverview = () => (
     <div className="sv-details-title-box mb-55">
-      <h1 className="sv-details-title fw-bold">{service.title}</h1>
-
-      <h3 className="sv-details-subtitle fw-bold fs-4 mb-20">
+      <h2 className="sv-details-subtitle fw-bold fs-4 mb-20">
         {service.subtitle}
-      </h3>
+      </h2>
 
       {renderHero()}
       <p className="lead fw-bold fs-5">{service.intro}</p>

@@ -32,11 +32,11 @@ const HeaderThree = () => {
             background: "#ffffff",
             zIndex: 1040,
           }}
-          className="header-bottom__area header__space header-sticky-bg-2 header-sticky"
+          className="header-bottom__area header__space header-sticky-bg-2 header-sticky axonova-header-bar"
         >
-          <div className="container-fluid px-3 px-xl-4">
-            <div className="d-flex align-items-center justify-content-between gap-2 py-2 py-lg-0">
-              <div className="header-bottom__logo flex-shrink-0">
+          <div className="container-fluid px-3 px-xl-4 h-100">
+            <div className="d-flex align-items-center justify-content-between gap-2 h-100">
+              <div className="header-bottom__logo flex-shrink-0 axonova-logo-slot">
                 <Link href="/" className="d-inline-flex align-items-center">
                   <Image
                     src={desktopLogo}

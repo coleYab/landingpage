@@ -8,6 +8,98 @@
   --tp-ff-dm: var(--tp-ff-body);
   --tp-ff-urban: var(--tp-ff-body);
   --tp-ff-mont: var(--tp-ff-heading);
+
+  /* Axonova design tokens */
+  --ax-primary: #0b3937;
+  --ax-primary-deep: #062422;
+  --ax-lime: #a9fa60;
+  --ax-check: #3f7a18;
+  --ax-muted: #4e6d67;
+  --ax-border: #d5e3de;
+  --ax-border-strong: #b8ccc6;
+  --ax-surface: #f7faf9;
+  --ax-surface-alt: #eef5f3;
+  --ax-radius-sm: 8px;
+  --ax-radius-md: 12px;
+  --ax-radius-lg: 18px;
+  --ax-radius-xl: 24px;
+  --ax-radius-pill: 999px;
+}
+
+.axonova-cart-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 56px;
+  height: 56px;
+}
+
+@media (max-width: 575.98px) {
+  .axonova-cart-fab {
+    right: 16px;
+    bottom: 16px;
+    width: 48px;
+    height: 48px;
+  }
+}
+
+.axonova-filter-scroll {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (max-width: 767.98px) {
+  .axonova-filter-scroll {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+  .axonova-filter-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .axonova-filter-scroll > button {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+    white-space: nowrap;
+  }
+}
+
+.axonova-nav-link-active {
+  position: relative;
+  color: var(--ax-primary) !important;
+  font-weight: 500 !important;
+}
+
+.axonova-nav-link-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: #6ea939;
+  border-radius: 2px;
+}
+
+.axonova-header-bar {
+  height: 64px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+@media (min-width: 992px) {
+  .axonova-header-bar {
+    height: 68px !important;
+  }
+  .axonova-logo-slot {
+    min-width: 155px;
+    display: flex;
+    align-items: center;
+  }
 }
 
 .axonova-article-prose {
@@ -45,7 +137,7 @@
 }
 
 .axonova-light-input::placeholder {
-  color: #6b8580 !important;
+  color: #58706b !important;
   opacity: 1 !important;
 }
 

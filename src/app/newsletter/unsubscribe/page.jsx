@@ -55,7 +55,7 @@ function UnsubscribeInner() {
           </>
         ) : (
           <>
-            <CheckCircle2 size={42} style={{ color: "#6aa832" }} className="mb-3" />
+            <CheckCircle2 size={42} style={{ color: "#3f7a18" }} className="mb-3" />
             <h1 className="h4 fw-bold mb-2" style={{ color: "#0b3937" }}>
               You Have Been Unsubscribed
             </h1>

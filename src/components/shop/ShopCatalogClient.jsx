@@ -98,7 +98,7 @@ export default function ShopCatalogClient({ initialProducts = SHOP_PRODUCTS }) {
           </div>
 
           {/* Formats Filter Row */}
-          <div className="d-flex flex-wrap gap-2 mb-2">
+          <div className="axonova-filter-scroll mb-2">
             {formatOptions.map((fmt) => {
               const active = selectedFormat === fmt;
               return (
@@ -120,7 +120,7 @@ export default function ShopCatalogClient({ initialProducts = SHOP_PRODUCTS }) {
           </div>
 
           {/* Functions Filter Row */}
-          <div className="d-flex flex-wrap gap-2 mb-4 pb-2">
+          <div className="axonova-filter-scroll mb-4 pb-2">
             {functionOptions.map((fn) => {
               const active = selectedFunction === fn;
               return (
@@ -207,7 +207,7 @@ export default function ShopCatalogClient({ initialProducts = SHOP_PRODUCTS }) {
                       </p>
                     </div>
 
-                    <div className="pt-2 border-top d-flex align-items-center justify-content-between gap-2">
+                    <div className="pt-2 mt-auto border-top d-flex align-items-center justify-content-between gap-2">
                       <div>
                         <div className="h5 fw-bold mb-0" style={{ color: "#0b3937" }}>
                           &pound;{product.individualPriceGbp}

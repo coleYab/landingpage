@@ -19,17 +19,15 @@ const NavMenu = () => {
           <li key={i} style={{ whiteSpace: "nowrap" }}>
             <Link
               href={menu_item.link}
+              className={isActive ? "axonova-nav-link-active" : undefined}
               style={{
                 whiteSpace: "nowrap",
                 fontSize: "14px",
-                padding: "24px 2px",
-                ...(isActive
-                  ? {
-                      color: "#0b3937",
-                      fontWeight: 700,
-                      borderBottom: "2px solid #80bb4c",
-                    }
-                  : {}),
+                fontWeight: 500,
+                height: "68px",
+                display: "inline-flex",
+                alignItems: "center",
+                padding: "0 2px",
               }}
             >
               {menu_item.title}
