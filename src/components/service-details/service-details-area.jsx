@@ -5,12 +5,75 @@ import { serviceTabs, services } from "./service-details-page";
 import hero_image from "../../../public/assets/img/service/sv-details-1.jpg";
 import answer_question_data from "@/data/answer-question-data";
 import AnswerQuestion from "@/common/answer-question";
-import { Check } from "lucide-react";
-import { CheckCircle } from "lucide-react";
-import { Bot } from "lucide-react";
-import { UserCheck } from "lucide-react";
-import { Router } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { ArrowRight, Check, CheckCircle, Bot, UserCheck } from "lucide-react";
+
+const WaveDivider = () => (
+  <div
+    aria-hidden="true"
+    style={{
+      position: "relative",
+      backgroundColor: "#0b3937",
+      height: "100px",
+      width: "100vw",
+      left: "50%",
+      marginLeft: "-50vw",
+      overflow: "hidden",
+      marginTop: "12px",
+      marginBottom: "44px",
+    }}
+  >
+    <div
+      style={{
+        position: "absolute",
+        bottom: 0,
+        left: 0,
+        width: "100%",
+        overflow: "hidden",
+        lineHeight: 0,
+      }}
+    >
+      <svg
+        viewBox="0 0 1440 320"
+        preserveAspectRatio="none"
+        xmlns="http://www.w3.org/2000/svg"
+        style={{
+          position: "relative",
+          display: "block",
+          width: "calc(100% + 1.3px)",
+          height: "100px",
+        }}
+      >
+        <path
+          fill="#0b3937"
+          fillOpacity="1"
+          d="M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,224C672,245,768,267,864,261.3C960,256,1056,224,1152,186.7C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
+        />
+        <path
+          fill="#a9fa60"
+          fillOpacity="1"
+          d="M0,256L48,250.7C96,245,192,235,288,208C384,181,480,139,576,144C672,149,768,203,864,229.3C960,256,1056,256,1152,234.7C1248,213,1344,171,1392,149.3L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
+        />
+        <path
+          fill="none"
+          stroke="rgba(255,255,255,0.3)"
+          strokeWidth="2"
+          d="M480,130 C600,120, 700,200, 864,220 C960,240, 1050,220, 1150,190"
+        />
+        <path
+          fill="none"
+          stroke="rgba(255,255,255,0.2)"
+          strokeWidth="1.5"
+          d="M900,200 C1000,240, 1100,200, 1300,100"
+        />
+        <path
+          fill="#ffffff"
+          fillOpacity="1"
+          d="M0,288L48,280C96,272,192,256,288,250.7C384,245,480,248,576,256C672,264,768,272,864,266.7C960,261,1056,256,1152,245.3C1248,235,1344,229,1392,226.7L1440,224L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
+        />
+      </svg>
+    </div>
+  </div>
+);
 
 const getDefaultTab = () => serviceTabs[0]?.id ?? "";
 
@@ -248,31 +311,58 @@ const ServiceDetailsArea = ({ initialTab }) => {
 
     return (
       <div className="sv-details-text mb-5">
-        <h3 className="sv-details-text-title fw-bold pb-3 mb-4">{title}</h3>
-        <div className="tp-about__list">
-          <ul className="list-unstyled">
-            {/* Remove default bullets for clean look */}
-            {items.map((item, i) => (
-              <li
-                key={i}
-                style={{
-                  paddingLeft: "0px",
-                }}
-                className="d-flex align-items-center mb-3 py-2 border-bottom" // Flex for alignment, spacing for modern rhythm
-              >
-                <IconComponent
-                  className="me-3"
+        <h3
+          className="sv-details-text-title fw-bold mb-4"
+          style={{ color: "#0b3937", fontSize: "clamp(1.4rem, 2.2vw, 1.85rem)" }}
+        >
+          {title}
+        </h3>
+        <div className="row g-3">
+          {items.map((item, i) => {
+            const colonIdx = typeof item === "string" ? item.indexOf(":") : -1;
+            const hasHeading = colonIdx > 0 && colonIdx < 48;
+            const head = hasHeading ? item.slice(0, colonIdx).trim() : null;
+            const body = hasHeading ? item.slice(colonIdx + 1).trim() : item;
+
+            return (
+              <div key={i} className="col-md-6">
+                <div
+                  className="h-100 rounded-4 p-3 p-md-4 d-flex align-items-start gap-3"
                   style={{
-                    color: "#0b3937",
+                    backgroundColor: "#f7faf9",
+                    border: "1px solid #dce6e3",
                   }}
-                />
-                {/* Changed span className to include fw-bold and fs-5 for bigger font */}
-                <span className="flex-grow-1 text-muted fw-bold fs-5 lh-lg">
-                  {item}
-                </span>
-              </li>
-            ))}
-          </ul>
+                >
+                  <span
+                    className="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
+                    style={{
+                      width: "36px",
+                      height: "36px",
+                      backgroundColor: "#0b3937",
+                      color: "#a9fa60",
+                      marginTop: "2px",
+                    }}
+                  >
+                    <IconComponent size={18} />
+                  </span>
+                  <div style={{ fontSize: "15.5px", lineHeight: 1.55, color: "#35504b" }}>
+                    {head ? (
+                      <>
+                        <div className="fw-bold mb-1" style={{ color: "#0b3937", fontSize: "16px" }}>
+                          {head}
+                        </div>
+                        <div>{body}</div>
+                      </>
+                    ) : (
+                      <div className="fw-semibold" style={{ color: "#0b3937" }}>
+                        {body}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     );
@@ -281,44 +371,55 @@ const ServiceDetailsArea = ({ initialTab }) => {
     if (!service.ourApproach?.length) return null;
 
     return (
-      <div className="sv-details-text mb-50">
-        <h3 className="sv-details-text-title pb-20">Our Approach</h3>
-        <div className="approach-list">
-          <ul className="list-unstyled">
-            {service.ourApproach.map((item, index) => {
-              // Check if item is a string before splitting
-              if (typeof item !== "string" || !item.includes(":")) {
-                // Optional: Handle malformed data gracefully
-                console.warn(`Skipping malformed approach item: ${item}`);
-                return null;
-              }
+      <div className="sv-details-text mb-5">
+        <h3
+          className="sv-details-text-title fw-bold mb-4"
+          style={{ color: "#0b3937", fontSize: "clamp(1.4rem, 2.2vw, 1.85rem)" }}
+        >
+          Our Approach
+        </h3>
+        <div className="d-flex flex-column gap-3">
+          {service.ourApproach.map((item, index) => {
+            if (typeof item !== "string" || !item.includes(":")) {
+              return null;
+            }
+            const [rawHeading, ...rest] = item.split(":");
+            const heading = rawHeading.trim();
+            const detail = rest.join(":").trim();
 
-              // Trim to clean up any extra whitespace from the split parts
-              const [rawHeading, rawDetail] = item.split(":");
-              const heading = rawHeading.trim();
-              const detail = rawDetail.trim();
-
-              return (
-                <li
-                  key={index}
+            return (
+              <div
+                key={index}
+                className="rounded-4 p-3 p-md-4 d-flex align-items-start gap-3 gap-md-4"
+                style={{
+                  backgroundColor: "#ffffff",
+                  border: "1px solid #dce6e3",
+                  borderLeft: "4px solid #0b3937",
+                }}
+              >
+                <span
+                  className="d-inline-flex align-items-center justify-content-center rounded-3 fw-bold flex-shrink-0"
                   style={{
-                    paddingLeft: "0px",
+                    width: "44px",
+                    height: "44px",
+                    backgroundColor: "#0b3937",
+                    color: "#a9fa60",
+                    fontSize: "16px",
                   }}
-                  className="approach-item py-3 mb-3 border-bottom d-flex align-items-start"
                 >
-                  <div className="approach-step-number flex-shrink-0 me-4">
-                    <span className="h4 fw-bold">0{index + 1}.</span>
-                  </div>
-                  <div className="approach-content flex-grow-1">
-                    <h4 className="mt-0 mb-2">
-                      <span className="fw-semibold">{heading}</span>
-                    </h4>
-                    <p className="text-secondary mb-0">{detail}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+                  0{index + 1}
+                </span>
+                <div>
+                  <h4 className="fw-bold mb-1" style={{ color: "#0b3937", fontSize: "18px" }}>
+                    {heading}
+                  </h4>
+                  <p className="mb-0" style={{ color: "#4a6661", fontSize: "15.5px", lineHeight: 1.55 }}>
+                    {detail}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     );
@@ -326,27 +427,39 @@ const ServiceDetailsArea = ({ initialTab }) => {
 
   const renderSplitList = (title, items, iconClass = "fal fa-check") => {
     if (!items?.length) return null;
+    const IconComponent = iconClass === "fal fa-user-check" ? UserCheck : CheckCircle;
     return (
-      <div className="sv-details-text mb-40">
-        {/* Title: Made bolder (fw-bold) and slightly bigger (fs-4) */}
-        <h3 className="sv-details-text-title fw-bold fs-4 pb-20">{title}</h3>
-        <div className="row g-4">
+      <div className="sv-details-text mb-5">
+        <h3
+          className="sv-details-text-title fw-bold mb-4"
+          style={{ color: "#0b3937", fontSize: "clamp(1.4rem, 2.2vw, 1.85rem)" }}
+        >
+          {title}
+        </h3>
+        <div className="row g-3">
           {items.map((item, index) => (
-            <div
-              key={`${service.id}-${title}-${index}`}
-              className="col-md-6 mb-2"
-            >
-              <div className="d-flex align-items-start">
-                <i
-                  className={`${iconClass} me-4 mt-1`}
+            <div key={`${service.id}-${title}-${index}`} className="col-md-6">
+              <div
+                className="h-100 rounded-4 p-3 d-flex align-items-center gap-3"
+                style={{
+                  backgroundColor: "#f7faf9",
+                  border: "1px solid #dce6e3",
+                }}
+              >
+                <span
+                  className="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
                   style={{
-                    color: "#0b3937",
-                    // Icon: Made bigger (1.5rem)
-                    fontSize: "1.5rem",
+                    width: "34px",
+                    height: "34px",
+                    backgroundColor: "#0b3937",
+                    color: "#a9fa60",
                   }}
-                ></i>
-                {/* List Item Text: Made bolder (fw-bold) and slightly bigger (fs-5) */}
-                <span className="fw-bold fs-5">{item}</span>
+                >
+                  <IconComponent size={16} />
+                </span>
+                <span className="fw-semibold" style={{ color: "#0b3937", fontSize: "15.5px" }}>
+                  {item}
+                </span>
               </div>
             </div>
           ))}
@@ -356,14 +469,29 @@ const ServiceDetailsArea = ({ initialTab }) => {
   };
 
   const renderOverview = () => (
-    <div className="sv-details-title-box mb-55">
-      <h2 className="sv-details-subtitle fw-bold fs-4 mb-20">
+    <div className="sv-details-title-box mb-5">
+      <h2
+        className="sv-details-subtitle fw-bold mb-3"
+        style={{ color: "#0b3937", fontSize: "clamp(1.3rem, 2vw, 1.6rem)" }}
+      >
         {service.subtitle}
       </h2>
 
       {renderHero()}
-      <p className="lead fw-bold fs-5">{service.intro}</p>
-      {service.overview && <p className="fw-bold fs-5">{service.overview}</p>}
+      <p
+        className="mb-3"
+        style={{ color: "#1c3330", fontSize: "18px", lineHeight: 1.65, fontWeight: 500, maxWidth: "900px" }}
+      >
+        {service.intro}
+      </p>
+      {service.overview && (
+        <p
+          className="mb-0"
+          style={{ color: "#4a6661", fontSize: "16.5px", lineHeight: 1.65, maxWidth: "900px" }}
+        >
+          {service.overview}
+        </p>
+      )}
     </div>
   );
 
@@ -422,70 +550,50 @@ const ServiceDetailsArea = ({ initialTab }) => {
     if (!service.highlight && !service.empower) return null;
 
     return (
-      <div
-        style={{
-          width: "100%",
-        }}
-      >
+      <div className="w-100 mt-4">
         <div
-          className="card mb-5 border-1"
+          className="rounded-4 mb-5 p-4 p-md-5 text-center"
           style={{
-            backgroundColor: "#0b3937",
-            color: "white",
+            background:
+              "radial-gradient(circle at 85% 20%, rgba(169,250,96,0.16), transparent 45%), linear-gradient(145deg, #072624 0%, #0b3937 100%)",
+            border: "1px solid rgba(169,250,96,0.28)",
+            boxShadow: "0 18px 40px rgba(6,36,34,0.14)",
+            color: "#ffffff",
           }}
         >
-          <div className="card-body p-4 p-md-5">
-            {(service.highlight || service.empower) && (
-              <h3
-                className="card-title mb-4 fw-bold text-center"
-                style={{
-                  color: "#a9fa60",
-                }}
-              >
-                Core Benefits & Outcomes
-              </h3>
-            )}
+          <h3 className="fw-bold mb-3" style={{ color: "#ffffff", fontSize: "clamp(1.45rem, 2.4vw, 2rem)" }}>
+            Core Benefits &amp; Outcomes
+          </h3>
 
-            {service.highlight && (
-              <p className="lead fw-medium mb-3" style={{ color: "white" }}>
-                {/* <i
-                  className="bi bi-check-circle-fill me-2"
-                  style={{ color: "#a9fa60" }}
-                ></i> */}
-                {service.highlight}
-              </p>
-            )}
+          {service.highlight && (
+            <p
+              className="mx-auto mb-3"
+              style={{ color: "#e6f5f1", fontSize: "17px", lineHeight: 1.6, maxWidth: "780px" }}
+            >
+              {service.highlight}
+            </p>
+          )}
 
-            {service.empower && (
-              <p className="mb-4" style={{ color: "white" }}>
-                {/* <i
-                  className="bi bi-star-fill me-2"
-                  style={{ color: "#a9fa60" }}
-                ></i> */}
-                {service.empower}
-              </p>
-            )}
+          {service.empower && (
+            <p
+              className="mx-auto mb-4"
+              style={{ color: "#c2ddd7", fontSize: "15.5px", lineHeight: 1.6, maxWidth: "720px" }}
+            >
+              {service.empower}
+            </p>
+          )}
 
-            <div className="mt-4 d-flex justify-content-center">
-              <Link
-                className="tp-btn-blue-lg tp-btn-hover alt-color-black"
-                href="/book"
-                style={{
-                  backgroundColor: "#a9fa60",
-                  borderColor: "#a9fa60",
-                }}
-              >
-                <span
-                  style={{
-                    color: "#0b3937",
-                  }}
-                >
-                  {service.highlightButtonText || "Book a Discovery Call"}
-                </span>
-                <b></b>
-              </Link>
-            </div>
-          </div>
+          <Link
+            href="/book"
+            className="btn rounded-pill fw-bold px-4 py-3 d-inline-flex align-items-center gap-2"
+            style={{
+              backgroundColor: "#a9fa60",
+              color: "#0b3937",
+              fontSize: "15px",
+            }}
+          >
+            {service.highlightButtonText || "Book a Discovery Call"} <ArrowRight size={17} />
+          </Link>
         </div>
       </div>
     );
@@ -495,60 +603,89 @@ const ServiceDetailsArea = ({ initialTab }) => {
     if (!service.serviceCards?.length) return null;
 
     return (
-      <div className="sv-details-text mb-60">
-        {/* <h2 className="sv-details-title mb-30">Our Services</h2> */}
+      <div className="sv-details-text mb-5">
+        <style jsx>{`
+          .svc-overview-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            min-height: 360px;
+            border: 1px solid rgba(11, 57, 55, 0.14);
+            box-shadow: 0 12px 32px rgba(6, 36, 34, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+          }
+          .svc-overview-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 44px rgba(6, 36, 34, 0.18);
+            border-color: rgba(169, 250, 96, 0.55);
+          }
+          .svc-overview-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+          }
+          .svc-overview-card:hover .svc-overview-bg {
+            transform: scale(1.05);
+          }
+        `}</style>
         <div className="row g-4">
           {service.serviceCards.map((card) => (
             <div key={card.id} className="col-md-6">
-              <div
-                className="service-card border rounded h-100 p-4"
-                style={{
-                  position: "relative",
-                  backgroundImage: `url(/assets/img/services/s6.png)`,
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                  backgroundColor: "#1f2937",
-                }}
-              >
+              <div className="svc-overview-card h-100 d-flex flex-column justify-content-center p-4 p-lg-5">
+                <Image
+                  src={card.background}
+                  alt={card.title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="svc-overview-bg"
+                  style={{ objectFit: "cover" }}
+                />
                 <div
-                  className="position-absolute"
+                  aria-hidden="true"
                   style={{
-                    top: 0,
-                    left: 0,
-                    width: "100%",
-                    height: "100%",
-                    backgroundColor: "#1f2937",
-                    opacity: 0.8,
-                    borderRadius: "0.5rem",
+                    position: "absolute",
+                    inset: 0,
+                    background:
+                      "linear-gradient(160deg, rgba(6,36,34,0.72) 0%, rgba(6,36,34,0.82) 100%)",
                     zIndex: 1,
                   }}
-                ></div>
-
-                <div style={{ position: "relative", zIndex: 2 }}>
-                  <div className="d-flex justify-content-between align-items-start mb-3">
-                    <div>
-                      <span className="text-uppercase text-muted fw-semibold"></span>
-                      <h3 className="mt-2 mb-3" style={{ color: "white" }}>
-                        {card.title}
-                      </h3>
-                    </div>
-                    {/* <span
-                      className="badge bg-primary-subtle text-primary"
-                      style={{ color: "white" }}
-                    >
-                      {card.actionLabel}
-                    </span> */}
-                  </div>
-                  <p className="mb-4" style={{ color: "white" }}>
+                />
+                <div className="position-relative" style={{ zIndex: 2 }}>
+                  <h3
+                    className="fw-bold mb-3"
+                    style={{
+                      color: "#ffffff",
+                      fontSize: "clamp(1.65rem, 2.4vw, 2.15rem)",
+                      lineHeight: 1.2,
+                    }}
+                  >
+                    {card.title}
+                  </h3>
+                  <p
+                    className="mb-4"
+                    style={{
+                      color: "#e6f5f1",
+                      fontSize: "17.5px",
+                      lineHeight: 1.6,
+                    }}
+                  >
                     {card.description}
                   </p>
                   <Link
                     href={card.href || `/service/${card.targetTab}`}
-                    style={{ color: "white" }}
-                    className="tp-btn-border tp-btn-hover"
+                    className="btn rounded-pill fw-bold px-4 d-inline-flex align-items-center gap-2"
+                    style={{
+                      backgroundColor: "#a9fa60",
+                      color: "#0b3937",
+                      fontSize: "15px",
+                      paddingTop: "11px",
+                      paddingBottom: "11px",
+                    }}
                   >
-                    <span style={{ color: "white" }}>{card.actionLabel}</span>
-                    <b></b>
+                    {card.actionLabel} <ArrowRight size={16} />
                   </Link>
                 </div>
               </div>
@@ -653,34 +790,37 @@ const ServiceDetailsArea = ({ initialTab }) => {
     if (!service.hero) return null;
 
     return (
-      <div className="sv-details-hero mb-40">
+      <div className="sv-details-hero mb-4">
         <div
-          className="position-relative overflow-hidden rounded-4"
+          className="position-relative overflow-hidden rounded-4 shadow-sm w-100"
           style={{
             backgroundColor: "#0b3937",
+            aspectRatio: "16 / 7",
+            maxHeight: "440px",
+            width: "100%",
+            border: "1px solid rgba(11,57,55,0.12)",
           }}
         >
           <Image
             src={service.hero}
             alt={service.title}
-            className="w-100"
+            fill
+            sizes="(max-width: 1200px) 100vw, 1140px"
             style={{
               objectFit: "cover",
-              maxHeight: 420,
-              width: "100%",
-              filter: "saturate(1.05)",
-              opacity: 0.95,
+              objectPosition: "center",
             }}
             priority
           />
           <div
+            aria-hidden="true"
             className="position-absolute top-0 start-0 w-100 h-100"
             style={{
               background:
-                "linear-gradient(120deg, rgba(255,255,255,0.15), rgba(11,57,55,0.55))",
-              mixBlendMode: "multiply",
+                "linear-gradient(180deg, rgba(6,36,34,0.04) 40%, rgba(6,36,34,0.42) 100%)",
+              pointerEvents: "none",
             }}
-          ></div>
+          />
         </div>
       </div>
     );
@@ -704,77 +844,7 @@ const ServiceDetailsArea = ({ initialTab }) => {
             {renderOverview()}
             {renderModules()}
 
-            <div
-              style={{
-                position: "relative",
-                // Changed to Primary Color: #0b3937
-                backgroundColor: "#0b3937",
-                height: "100px",
-                width: "100%",
-                overflow: "hidden",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                marginBottom: "30px",
-                color: "white",
-              }}
-            >
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: 0,
-                  left: 0,
-                  width: "100%",
-                  overflow: "hidden",
-                  lineHeight: 0,
-                }}
-              >
-                <svg
-                  viewBox="0 0 1440 320"
-                  preserveAspectRatio="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  style={{
-                    position: "relative",
-                    display: "block",
-                    width: "calc(100% + 1.3px)",
-                    height: "100px",
-                  }}
-                >
-                  <path
-                    // Changed fill to Primary Color: #0b3937
-                    fill="#0b3937"
-                    fillOpacity="1"
-                    d="M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,224C672,245,768,267,864,261.3C960,256,1056,224,1152,186.7C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-                  ></path>
-
-                  <path
-                    // Changed fill to Secondary Color: #a9fa60
-                    fill="#a9fa60"
-                    fillOpacity="1"
-                    d="M0,256L48,250.7C96,245,192,235,288,208C384,181,480,139,576,144C672,149,768,203,864,229.3C960,256,1056,256,1152,234.7C1248,213,1344,171,1392,149.3L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-                  ></path>
-
-                  <path
-                    fill="none"
-                    stroke="rgba(255,255,255,0.3)"
-                    strokeWidth="2"
-                    d="M480,130 C600,120, 700,200, 864,220 C960,240, 1050,220, 1150,190"
-                  ></path>
-                  <path
-                    fill="none"
-                    stroke="rgba(255,255,255,0.2)"
-                    strokeWidth="1.5"
-                    d="M900,200 C1000,240, 1100,200, 1300,100"
-                  ></path>
-
-                  <path
-                    fill="#ffffff"
-                    fillOpacity="1"
-                    d="M0,288L48,280C96,272,192,256,288,250.7C384,245,480,248,576,256C672,264,768,272,864,266.7C960,261,1056,256,1152,245.3C1248,235,1344,229,1392,226.7L1440,224L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-                  ></path>
-                </svg>
-              </div>
-            </div>
+            <WaveDivider />
             {renderChecklist("Why It Works", service.benefits)}
 
             {/* <div
@@ -857,150 +927,10 @@ const ServiceDetailsArea = ({ initialTab }) => {
           <>
             {renderOverview()}
 
-            <div
-              style={{
-                position: "relative",
-                // Changed to Primary Color: #0b3937
-                backgroundColor: "#0b3937",
-                height: "100px",
-                width: "100%",
-                overflow: "hidden",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                marginBottom: "30px",
-                color: "white",
-              }}
-            >
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: 0,
-                  left: 0,
-                  width: "100%",
-                  overflow: "hidden",
-                  lineHeight: 0,
-                }}
-              >
-                <svg
-                  viewBox="0 0 1440 320"
-                  preserveAspectRatio="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  style={{
-                    position: "relative",
-                    display: "block",
-                    width: "calc(100% + 1.3px)",
-                    height: "100px",
-                  }}
-                >
-                  <path
-                    // Changed fill to Primary Color: #0b3937
-                    fill="#0b3937"
-                    fillOpacity="1"
-                    d="M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,224C672,245,768,267,864,261.3C960,256,1056,224,1152,186.7C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-                  ></path>
-
-                  <path
-                    // Changed fill to Secondary Color: #a9fa60
-                    fill="#a9fa60"
-                    fillOpacity="1"
-                    d="M0,256L48,250.7C96,245,192,235,288,208C384,181,480,139,576,144C672,149,768,203,864,229.3C960,256,1056,256,1152,234.7C1248,213,1344,171,1392,149.3L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-                  ></path>
-
-                  <path
-                    fill="none"
-                    stroke="rgba(255,255,255,0.3)"
-                    strokeWidth="2"
-                    d="M480,130 C600,120, 700,200, 864,220 C960,240, 1050,220, 1150,190"
-                  ></path>
-                  <path
-                    fill="none"
-                    stroke="rgba(255,255,255,0.2)"
-                    strokeWidth="1.5"
-                    d="M900,200 C1000,240, 1100,200, 1300,100"
-                  ></path>
-
-                  <path
-                    fill="#ffffff"
-                    fillOpacity="1"
-                    d="M0,288L48,280C96,272,192,256,288,250.7C384,245,480,248,576,256C672,264,768,272,864,266.7C960,261,1056,256,1152,245.3C1248,235,1344,229,1392,226.7L1440,224L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-                  ></path>
-                </svg>
-              </div>
-            </div>
+            <WaveDivider />
             {renderChecklist("What we cover", service.whatWeCover)}
 
-            <div
-              style={{
-                position: "relative",
-                // Changed to Primary Color: #0b3937
-                backgroundColor: "#0b3937",
-                height: "100px",
-                width: "100%",
-                overflow: "hidden",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                marginBottom: "30px",
-                color: "white",
-              }}
-            >
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: 0,
-                  left: 0,
-                  width: "100%",
-                  overflow: "hidden",
-                  lineHeight: 0,
-                }}
-              >
-                <svg
-                  viewBox="0 0 1440 320"
-                  preserveAspectRatio="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  style={{
-                    position: "relative",
-                    display: "block",
-                    width: "calc(100% + 1.3px)",
-                    height: "100px",
-                  }}
-                >
-                  <path
-                    // Changed fill to Primary Color: #0b3937
-                    fill="#0b3937"
-                    fillOpacity="1"
-                    d="M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,224C672,245,768,267,864,261.3C960,256,1056,224,1152,186.7C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-                  ></path>
-
-                  <path
-                    // Changed fill to Secondary Color: #a9fa60
-                    fill="#a9fa60"
-                    fillOpacity="1"
-                    d="M0,256L48,250.7C96,245,192,235,288,208C384,181,480,139,576,144C672,149,768,203,864,229.3C960,256,1056,256,1152,234.7C1248,213,1344,171,1392,149.3L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-                  ></path>
-
-                  <path
-                    fill="none"
-                    stroke="rgba(255,255,255,0.3)"
-                    strokeWidth="2"
-                    d="M480,130 C600,120, 700,200, 864,220 C960,240, 1050,220, 1150,190"
-                  ></path>
-                  <path
-                    fill="none"
-                    stroke="rgba(255,255,255,0.2)"
-                    strokeWidth="1.5"
-                    d="M900,200 C1000,240, 1100,200, 1300,100"
-                  ></path>
-
-                  <path
-                    fill="#ffffff"
-                    fillOpacity="1"
-                    d="M0,288L48,280C96,272,192,256,288,250.7C384,245,480,248,576,256C672,264,768,272,864,266.7C960,261,1056,256,1152,245.3C1248,235,1344,229,1392,226.7L1440,224L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-                  ></path>
-                </svg>
-              </div>
-            </div>
+            <WaveDivider />
             {renderChecklist(
               "How we work",
               service.howWeWork,
@@ -1014,154 +944,14 @@ const ServiceDetailsArea = ({ initialTab }) => {
           <>
             {renderOverview()}
 
-            <div
-              style={{
-                position: "relative",
-                // Changed to Primary Color: #0b3937
-                backgroundColor: "#0b3937",
-                height: "100px",
-                width: "100%",
-                overflow: "hidden",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                marginBottom: "30px",
-                color: "white",
-              }}
-            >
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: 0,
-                  left: 0,
-                  width: "100%",
-                  overflow: "hidden",
-                  lineHeight: 0,
-                }}
-              >
-                <svg
-                  viewBox="0 0 1440 320"
-                  preserveAspectRatio="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  style={{
-                    position: "relative",
-                    display: "block",
-                    width: "calc(100% + 1.3px)",
-                    height: "100px",
-                  }}
-                >
-                  <path
-                    // Changed fill to Primary Color: #0b3937
-                    fill="#0b3937"
-                    fillOpacity="1"
-                    d="M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,224C672,245,768,267,864,261.3C960,256,1056,224,1152,186.7C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-                  ></path>
-
-                  <path
-                    // Changed fill to Secondary Color: #a9fa60
-                    fill="#a9fa60"
-                    fillOpacity="1"
-                    d="M0,256L48,250.7C96,245,192,235,288,208C384,181,480,139,576,144C672,149,768,203,864,229.3C960,256,1056,256,1152,234.7C1248,213,1344,171,1392,149.3L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-                  ></path>
-
-                  <path
-                    fill="none"
-                    stroke="rgba(255,255,255,0.3)"
-                    strokeWidth="2"
-                    d="M480,130 C600,120, 700,200, 864,220 C960,240, 1050,220, 1150,190"
-                  ></path>
-                  <path
-                    fill="none"
-                    stroke="rgba(255,255,255,0.2)"
-                    strokeWidth="1.5"
-                    d="M900,200 C1000,240, 1100,200, 1300,100"
-                  ></path>
-
-                  <path
-                    fill="#ffffff"
-                    fillOpacity="1"
-                    d="M0,288L48,280C96,272,192,256,288,250.7C384,245,480,248,576,256C672,264,768,272,864,266.7C960,261,1056,256,1152,245.3C1248,235,1344,229,1392,226.7L1440,224L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-                  ></path>
-                </svg>
-              </div>
-            </div>
+            <WaveDivider />
 
             {renderChecklist(
               "Examples of what we automate",
               service.whatWeAutomate,
               "fal fa-robot"
             )}
-            <div
-              style={{
-                position: "relative",
-                // Changed to Primary Color: #0b3937
-                backgroundColor: "#0b3937",
-                height: "100px",
-                width: "100%",
-                overflow: "hidden",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                marginBottom: "30px",
-                color: "white",
-              }}
-            >
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: 0,
-                  left: 0,
-                  width: "100%",
-                  overflow: "hidden",
-                  lineHeight: 0,
-                }}
-              >
-                <svg
-                  viewBox="0 0 1440 320"
-                  preserveAspectRatio="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  style={{
-                    position: "relative",
-                    display: "block",
-                    width: "calc(100% + 1.3px)",
-                    height: "100px",
-                  }}
-                >
-                  <path
-                    // Changed fill to Primary Color: #0b3937
-                    fill="#0b3937"
-                    fillOpacity="1"
-                    d="M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,224C672,245,768,267,864,261.3C960,256,1056,224,1152,186.7C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-                  ></path>
-
-                  <path
-                    // Changed fill to Secondary Color: #a9fa60
-                    fill="#a9fa60"
-                    fillOpacity="1"
-                    d="M0,256L48,250.7C96,245,192,235,288,208C384,181,480,139,576,144C672,149,768,203,864,229.3C960,256,1056,256,1152,234.7C1248,213,1344,171,1392,149.3L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-                  ></path>
-
-                  <path
-                    fill="none"
-                    stroke="rgba(255,255,255,0.3)"
-                    strokeWidth="2"
-                    d="M480,130 C600,120, 700,200, 864,220 C960,240, 1050,220, 1150,190"
-                  ></path>
-                  <path
-                    fill="none"
-                    stroke="rgba(255,255,255,0.2)"
-                    strokeWidth="1.5"
-                    d="M900,200 C1000,240, 1100,200, 1300,100"
-                  ></path>
-
-                  <path
-                    fill="#ffffff"
-                    fillOpacity="1"
-                    d="M0,288L48,280C96,272,192,256,288,250.7C384,245,480,248,576,256C672,264,768,272,864,266.7C960,261,1056,256,1152,245.3C1248,235,1344,229,1392,226.7L1440,224L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-                  ></path>
-                </svg>
-              </div>
-            </div>
+            <WaveDivider />
             {renderApproachCards()}
             {renderHighlights()}
           </>
@@ -1171,77 +961,7 @@ const ServiceDetailsArea = ({ initialTab }) => {
           <>
             {renderOverview()}
 
-            <div
-              style={{
-                position: "relative",
-                // Changed to Primary Color: #0b3937
-                backgroundColor: "#0b3937",
-                height: "100px",
-                width: "100%",
-                overflow: "hidden",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                marginBottom: "30px",
-                color: "white",
-              }}
-            >
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: 0,
-                  left: 0,
-                  width: "100%",
-                  overflow: "hidden",
-                  lineHeight: 0,
-                }}
-              >
-                <svg
-                  viewBox="0 0 1440 320"
-                  preserveAspectRatio="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  style={{
-                    position: "relative",
-                    display: "block",
-                    width: "calc(100% + 1.3px)",
-                    height: "100px",
-                  }}
-                >
-                  <path
-                    // Changed fill to Primary Color: #0b3937
-                    fill="#0b3937"
-                    fillOpacity="1"
-                    d="M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,224C672,245,768,267,864,261.3C960,256,1056,224,1152,186.7C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-                  ></path>
-
-                  <path
-                    // Changed fill to Secondary Color: #a9fa60
-                    fill="#a9fa60"
-                    fillOpacity="1"
-                    d="M0,256L48,250.7C96,245,192,235,288,208C384,181,480,139,576,144C672,149,768,203,864,229.3C960,256,1056,256,1152,234.7C1248,213,1344,171,1392,149.3L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-                  ></path>
-
-                  <path
-                    fill="none"
-                    stroke="rgba(255,255,255,0.3)"
-                    strokeWidth="2"
-                    d="M480,130 C600,120, 700,200, 864,220 C960,240, 1050,220, 1150,190"
-                  ></path>
-                  <path
-                    fill="none"
-                    stroke="rgba(255,255,255,0.2)"
-                    strokeWidth="1.5"
-                    d="M900,200 C1000,240, 1100,200, 1300,100"
-                  ></path>
-
-                  <path
-                    fill="#ffffff"
-                    fillOpacity="1"
-                    d="M0,288L48,280C96,272,192,256,288,250.7C384,245,480,248,576,256C672,264,768,272,864,266.7C960,261,1056,256,1152,245.3C1248,235,1344,229,1392,226.7L1440,224L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-                  ></path>
-                </svg>
-              </div>
-            </div>
+            <WaveDivider />
             {renderSplitList("What you'll learn", service.whatYoullLearn)}
             {renderSplitList(
               "Who this is for",
@@ -1249,77 +969,7 @@ const ServiceDetailsArea = ({ initialTab }) => {
               "fal fa-user-check"
             )}
 
-            <div
-              style={{
-                position: "relative",
-                // Changed to Primary Color: #0b3937
-                backgroundColor: "#0b3937",
-                height: "100px",
-                width: "100%",
-                overflow: "hidden",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                marginBottom: "30px",
-                color: "white",
-              }}
-            >
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: 0,
-                  left: 0,
-                  width: "100%",
-                  overflow: "hidden",
-                  lineHeight: 0,
-                }}
-              >
-                <svg
-                  viewBox="0 0 1440 320"
-                  preserveAspectRatio="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  style={{
-                    position: "relative",
-                    display: "block",
-                    width: "calc(100% + 1.3px)",
-                    height: "100px",
-                  }}
-                >
-                  <path
-                    // Changed fill to Primary Color: #0b3937
-                    fill="#0b3937"
-                    fillOpacity="1"
-                    d="M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,224C672,245,768,267,864,261.3C960,256,1056,224,1152,186.7C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-                  ></path>
-
-                  <path
-                    // Changed fill to Secondary Color: #a9fa60
-                    fill="#a9fa60"
-                    fillOpacity="1"
-                    d="M0,256L48,250.7C96,245,192,235,288,208C384,181,480,139,576,144C672,149,768,203,864,229.3C960,256,1056,256,1152,234.7C1248,213,1344,171,1392,149.3L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-                  ></path>
-
-                  <path
-                    fill="none"
-                    stroke="rgba(255,255,255,0.3)"
-                    strokeWidth="2"
-                    d="M480,130 C600,120, 700,200, 864,220 C960,240, 1050,220, 1150,190"
-                  ></path>
-                  <path
-                    fill="none"
-                    stroke="rgba(255,255,255,0.2)"
-                    strokeWidth="1.5"
-                    d="M900,200 C1000,240, 1100,200, 1300,100"
-                  ></path>
-
-                  <path
-                    fill="#ffffff"
-                    fillOpacity="1"
-                    d="M0,288L48,280C96,272,192,256,288,250.7C384,245,480,248,576,256C672,264,768,272,864,266.7C960,261,1056,256,1152,245.3C1248,235,1344,229,1392,226.7L1440,224L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"
-                  ></path>
-                </svg>
-              </div>
-            </div>
+            <WaveDivider />
             {renderChecklist(
               "Session includes",
               service.sessionIncludes,
@@ -1358,11 +1008,14 @@ const ServiceDetailsArea = ({ initialTab }) => {
   };
 
   return (
-    <div className="sv-details-area pt-100 mb-50">
+    <div
+      className="sv-details-area mb-50"
+      style={{ paddingTop: "48px", overflowX: "clip" }}
+    >
       <div className="container">
         <div className="row">
           <div className="col-xl-12 mx-auto">
-            <div className="sv-details-wrapper">
+            <div className="sv-details-wrapper" style={{ paddingLeft: 0 }}>
               {renderServiceSpecificContent()}
               {service?.faqs?.length && (
                 <>

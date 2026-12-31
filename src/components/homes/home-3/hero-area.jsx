@@ -104,11 +104,12 @@ const HeroArea = () => {
             <div className="col-xl-11">
               <div className="tp-hero-title-box text-center mb-4">
                 <h1
-                  className="tp-hero-title-3 pb-10 fw-bold"
-                  style={{ color: "#ffffff" }}
+                  className="tp-hero-title-3 pb-10"
+                  style={{ color: "#a9fa60" }}
                 >
-                  AI Transformation,{" "}
-                  <span style={{ color: "#a9fa60" }}>Done Right.</span>
+                  AI Transformation,
+                  <br />
+                  Done Right.
                 </h1>
                 <p
                   className="mx-auto mt-3 mb-4"

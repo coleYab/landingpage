@@ -84,18 +84,9 @@ const ContactFormArea = () => {
                       href={item.href}
                       key={item.label}
                       aria-label={item.label}
+                      className="axonova-contact-social-btn"
                       target={item.external ? "_blank" : undefined}
                       rel={item.external ? "noopener noreferrer" : undefined}
-                      style={{
-                        width: "40px",
-                        height: "40px",
-                        borderRadius: "50%",
-                        border: "1px solid #0b3937",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        color: "#0b3937",
-                      }}
                     >
                       <i className={item.icon}></i>
                     </Link>

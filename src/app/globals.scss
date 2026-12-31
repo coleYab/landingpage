@@ -161,3 +161,27 @@
   transform: translateY(-2px);
 }
 
+.contact-form-social-item a.axonova-contact-social-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #0b3937;
+  background-color: transparent;
+  color: #0b3937;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  line-height: 1;
+  margin-right: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.contact-form-social-item a.axonova-contact-social-btn:hover,
+.contact-form-social-item a.axonova-contact-social-btn:focus-visible {
+  background-color: #0b3937;
+  border-color: #0b3937;
+  color: #a9fa60;
+  transform: translateY(-2px);
+}
+

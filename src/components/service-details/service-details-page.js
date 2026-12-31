@@ -1,13 +1,13 @@
 // import bg1 from "../../assets/images/bg/bg1.jpg";
-import bg1 from "../../../public/assets/img/services/s1.png";
-import bg2 from "../../../public/assets/img/services/s2.png";
-import bg3 from "../../../public/assets/img/services/s3.png";
-import bg4 from "../../../public/assets/img/services/s4.png";
-import srvHeroOverview from "../../../public/assets/img/srv/aiimg.png";
+import bg1 from "../../../public/assets/img/services/svc-academy.jpg";
+import bg2 from "../../../public/assets/img/services/svc-consulting.jpg";
+import bg3 from "../../../public/assets/img/services/svc-automations.jpg";
+import bg4 from "../../../public/assets/img/services/svc-coaching.jpg";
+import srvHeroOverview from "../../../public/assets/img/services/svc-overview-hero.jpg";
 import srvHeroTraining from "../../../public/assets/img/srv/aiimg1.png";
-import srvHeroCoaching from "../../../public/assets/img/srv/aiimg4.png";
-import srvHeroConsulting from "../../../public/assets/img/srv/aiimg2.png";
-import srvHeroAutomations from "../../../public/assets/img/srv/aiimg3.png";
+import srvHeroCoaching from "../../../public/assets/img/services/svc-coaching-hero.jpg";
+import srvHeroConsulting from "../../../public/assets/img/services/svc-consulting-hero.jpg";
+import srvHeroAutomations from "../../../public/assets/img/services/svc-automations-hero.jpg";
 
 const hero_image = srvHeroOverview;
 export const serviceTabs = [
@@ -430,7 +430,7 @@ export const services = {
       "Process Analysis: Understand your workflows and identify bottlenecks.",
       "Opportunity Selection: Choose high-impact automations with measurable ROI.",
       "Design and Build: Create secure, audit-ready workflows tailored to your environment.",
-      "Testing & Human Oversight: Automations that drafts, humans approve.",
+      "Testing & Human Oversight: Automations that draft, humans approve.",
       "Deployment & Monitoring: Ensure stability, accuracy, and adoption.",
     ],
     highlight:
